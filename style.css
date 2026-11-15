@@ -1,0 +1,9 @@
+.sabor {
+    border: 1px solid #ccc;
+    padding: 8px 12px;
+    margin-bottom: 8px;
+}
+
+.esgotado {
+    opacity: 0.5;
+}
