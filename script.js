@@ -100,6 +100,7 @@ function removerDoCarrinho(posicao) {
 function mostrarCarrinho() {
   const lista = document.getElementById('carrinho');
   lista.innerHTML = '';
+  mostrarTotal();
 
   if (carrinho.length === 0) {
     const vazio = document.createElement('li');
@@ -124,6 +125,20 @@ function mostrarCarrinho() {
 
     lista.appendChild(linha);
   });
+
+  function calcularTotal(itens) {
+    let total = 0;
+    for (const item of itens) {
+      const sabor = sabores.find(function (s) { return s.id === item.saborId; });
+      total += sabor.precos[item.tamanho] * item.quantidade;
+    }
+    return total;
+  }
+
+  function mostrarTotal() {
+    const campoTotal = document.getElementById('total');
+    campoTotal.textContent = formatarReais(calcularTotal(carrinho));
+  }
 }
 
 mostrarCardapio();
