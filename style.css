@@ -1,9 +1,62 @@
+body {
+  font-family: Arial, sans-serif;
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 16px;
+  background: #ffffff;
+  color: #2b2b2b;
+}
+
+h1 {
+  color: #008c45;
+  border-bottom: 4px solid #cd212a;
+  padding-bottom: 8px;
+}
+
+h2 {
+  color: #008c45;
+}
+
 .sabor {
-    border: 1px solid #ccc;
-    padding: 8px 12px;
-    margin-bottom: 8px;
+  border: 1px solid #008c45;
+  border-left: 6px solid #008c45;
+  border-radius: 8px;
+  padding: 8px 12px;
+  margin-bottom: 8px;
+  background: #ffffff;
 }
 
 .esgotado {
-    opacity: 0.5;
+  opacity: 0.5;
+  border-color: #999999;
+}
+
+select, input {
+  margin-right: 8px;
+  padding: 4px;
+}
+
+input[type="number"] {
+  width: 60px;
+}
+
+button {
+  background: #cd212a;
+  color: #ffffff;
+  border: none;
+  border-radius: 4px;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #a31a21;
+}
+
+#carrinho {
+  padding-left: 20px;
+}
+
+#carrinho li {
+  margin-bottom: 6px;
 }
