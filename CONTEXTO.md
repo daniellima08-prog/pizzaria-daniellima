@@ -3,8 +3,10 @@ Projeto: sistema de pedidos da Pizzaria do Seu João.
 Fluxo: registrar cliente e pedido (retirada ou entrega), escolher sabor e
 tamanho, avisar se o sabor acabou, calcular o total (+ taxa de entrega),
 avisar a cozinha e confirmar por WhatsApp.
-Versão atual: V0 (o que já funciona: página inicial abrindo no navegador)
-Stack atual: HTML
+Versão atual: V1 (o que já funciona: cardápio na tela a partir da lista de
+sabores, sabor esgotado sinalizado, carrinho com adicionar e remover, total
+em reais)
+Stack atual: HTML, CSS e JavaScript puro no navegador, sem servidor
 Regras: sabor indisponível não entra no pedido; total recalculado no
 servidor; preço congelado no item; valores em centavos; telefone só com
 dígitos e prefixo 55.
