@@ -17,7 +17,49 @@
     <section>
       <h2>Carrinho</h2>
       <ul id="carrinho"></ul>
+      <p>Subtotal: <strong id="subtotal">R$ 0,00</strong></p>
+      <p id="linha-taxa" hidden>Taxa de entrega: <strong id="taxa">R$ 0,00</strong></p>
       <p>Total: <strong id="total">R$ 0,00</strong></p>
+    </section>
+
+    <!-- V2: dados do cliente e envio pelo WhatsApp -->
+    <section>
+      <h2>Finalizar pedido</h2>
+
+      <!-- novalidate: quem valida é o nosso JavaScript (validarPedido) -->
+      <form id="form-pedido" novalidate>
+        <p>
+          <label for="nome">Nome</label><br>
+          <input type="text" id="nome" name="nome" maxlength="60" autocomplete="name">
+        </p>
+
+        <p>
+          <label for="telefone">Telefone com DDD</label><br>
+          <input type="tel" id="telefone" name="telefone" maxlength="20"
+                 placeholder="(85) 99999-9999" autocomplete="tel">
+        </p>
+
+        <fieldset>
+          <legend>Como quer receber?</legend>
+          <label>
+            <input type="radio" name="tipo" value="retirada" checked> Retirada no balcão
+          </label>
+          <label>
+            <input type="radio" name="tipo" value="entrega"> Entrega
+          </label>
+        </fieldset>
+
+        <!-- hidden: o campo só aparece quando "Entrega" estiver marcada -->
+        <p id="bloco-endereco" hidden>
+          <label for="endereco">Endereço (rua, número, bairro)</label><br>
+          <input type="text" id="endereco" name="endereco" maxlength="120"
+                 autocomplete="street-address">
+        </p>
+
+        <ul id="erros" class="erros" aria-live="polite"></ul>
+
+        <button type="submit">Enviar pedido pelo WhatsApp</button>
+      </form>
     </section>
 
     <script src="script.js"></script>

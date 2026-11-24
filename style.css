@@ -60,3 +60,28 @@ button:hover {
 #carrinho li {
   margin-bottom: 6px;
 }
+/* ===== V2: formulário de finalização ===== */
+#form-pedido input[type="text"],
+#form-pedido input[type="tel"] {
+  width: 100%;
+  max-width: 400px;
+  padding: 6px;
+}
+
+#form-pedido fieldset {
+  border: 1px solid #2e7d32;
+  margin: 12px 0;
+}
+
+.erros {
+  color: #c62828;
+  font-weight: bold;
+}
+
+#form-pedido button[type="submit"] {
+  background: #2e7d32;
+  color: #fff;
+  border: none;
+  padding: 10px 16px;
+  cursor: pointer;
+}
