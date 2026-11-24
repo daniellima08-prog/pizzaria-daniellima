@@ -1,0 +1,15 @@
+# Configurações locais do editor
+.vscode/
+
+# Arquivos de sistema do Windows e macOS
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Segredos e variáveis de ambiente (nunca vão para o GitHub)
+.env
+.env.*
+
+# Dependências e logs (para versões futuras)
+node_modules/
+*.log
