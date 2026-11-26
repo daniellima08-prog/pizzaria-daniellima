@@ -1,4 +1,4 @@
-const { TAXA_ENTREGA, TAMANHOS, sabores } = require('../data/sabores');[cite: 1]
+const { TAXA_ENTREGA, TAMANHOS, sabores } = require('../data/sabores');
 
 function calcularSubtotal(itens, listaSabores = sabores) {
     let subtotal = 0;
