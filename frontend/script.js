@@ -1,35 +1,21 @@
 // =====================================================
-// CONSTANTES (mudar aqui muda o sistema inteiro)
+// CONSTANTES
 // =====================================================
 
-// Taxa de entrega em centavos: 500 = R$ 5,00
-const TAXA_ENTREGA = 500;
-
 // Número da pizzaria SEM o 55 (o 55 é colocado ao gerar o link).
-// FICTÍCIO. Para testar, troque pelo seu número ou de um colega (com permissão)
-// e volte para o fictício antes do commit.
-const NUMERO_PIZZARIA = '88988597152';
+// FICTÍCIO. Para testar, troque pelo seu número e volte antes do commit.
+const NUMERO_PIZZARIA = '85900000000';
 
 const TAMANHOS = ['P', 'M', 'G'];
 
-const sabores = [
-  {
-    id: 1, nome: 'Calabresa', disponivel: true,
-    precos: { P: 3000, M: 4000, G: 5000 }
-  },
-  {
-    id: 2, nome: 'Mussarela', disponivel: true,
-    precos: { P: 2500, M: 3500, G: 4500 }
-  },
-  {
-    id: 3, nome: 'Portuguesa', disponivel: true,
-    precos: { P: 3200, M: 4200, G: 5200 }
-  },
-  {
-    id: 4, nome: 'Frango com catupiry', disponivel: false,
-    precos: { P: 3200, M: 4200, G: 5200 }
-  },
-];
+// =====================================================
+// DADOS QUE VÊM DO SERVIDOR (V3)
+// =====================================================
+
+// Antes (V2) a lista e a taxa estavam escritas aqui.
+// Agora o servidor é a fonte: o front só guarda o que recebeu.
+let sabores = [];
+let taxaEntrega = 0;
 
 const carrinho = [];
 
@@ -42,7 +28,8 @@ function formatarReais(centavos) {
   return reais.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 }
 
-// Soma dos itens, sem taxa.
+// Estes cálculos são só uma ESTIMATIVA para mostrar na tela.
+// O total que vale é o que o servidor devolve.
 function calcularSubtotal(itens) {
   let subtotal = 0;
   for (const item of itens) {
@@ -51,52 +38,43 @@ function calcularSubtotal(itens) {
   return subtotal;
 }
 
-// Taxa só existe na entrega.
 function calcularTaxa(tipo) {
-  return tipo === 'entrega' ? TAXA_ENTREGA : 0;
+  return tipo === 'entrega' ? taxaEntrega : 0;
 }
 
-// Regra: total = soma(preço x quantidade) + taxa (só na entrega).
 function calcularTotal(itens, tipo) {
   return calcularSubtotal(itens) + calcularTaxa(tipo);
 }
 
 // Deixa só dígitos e garante o prefixo 55.
-// Ex.: "(85) 99999-1234" -> "5585999991234"
 function normalizarTelefone(texto) {
-  let digitos = String(texto).replace(/\D/g, '');
-  // DDD + número tem 10 (fixo) ou 11 (celular) dígitos.
-  // Se já veio com 55 na frente (12 ou 13 dígitos), não duplica.
+  const digitos = String(texto).replace(/\D/g, '');
   if (digitos.startsWith('55') && (digitos.length === 12 || digitos.length === 13)) {
     return digitos;
   }
   return '55' + digitos;
 }
 
-// Devolve uma LISTA de erros. Lista vazia = pedido válido.
+// Validação no navegador: ajuda o usuário a corrigir antes de enviar.
+// NÃO é proteção: o servidor valida de novo.
 function validarPedido(dados, itens) {
   const erros = [];
 
   if (itens.length === 0) {
     erros.push('O carrinho está vazio. Adicione pelo menos uma pizza.');
   }
-
   if (dados.nome.trim() === '') {
     erros.push('Informe o seu nome.');
   }
-
   const telefone = normalizarTelefone(dados.telefone);
-  // 55 + DDD(2) + número(8 ou 9) = 12 ou 13 dígitos
   if (dados.telefone.trim() === '') {
     erros.push('Informe o seu telefone.');
   } else if (telefone.length !== 12 && telefone.length !== 13) {
     erros.push('Telefone inválido. Use DDD + número, ex.: (85) 99999-1234.');
   }
-
   if (dados.tipo !== 'retirada' && dados.tipo !== 'entrega') {
     erros.push('Escolha retirada ou entrega.');
   }
-
   if (dados.tipo === 'entrega' && dados.endereco.trim() === '') {
     erros.push('Para entrega, informe o endereço.');
   }
@@ -104,16 +82,17 @@ function validarPedido(dados, itens) {
   return erros;
 }
 
-// Monta o texto que vai para o WhatsApp.
-function montarMensagem(dados, itens) {
+// Monta a mensagem a partir do pedido QUE O SERVIDOR DEVOLVEU
+// (preços e total calculados por ele).
+function montarMensagem(pedido) {
   const linhas = [];
-  linhas.push('*Novo pedido - Pizzaria do Seu João*');
+  linhas.push('*Pedido nº ' + pedido.id + ' - Pizzaria do Seu João*');
   linhas.push('');
-  linhas.push('Cliente: ' + dados.nome.trim());
-  linhas.push('Telefone: ' + normalizarTelefone(dados.telefone));
+  linhas.push('Cliente: ' + pedido.nome);
+  linhas.push('Telefone: ' + pedido.telefone);
   linhas.push('');
   linhas.push('Itens:');
-  for (const item of itens) {
+  for (const item of pedido.itens) {
     linhas.push(
       '- ' + item.quantidade + 'x ' + item.nome + ' (' + item.tamanho + ') ' +
       formatarReais(item.precoUnitario * item.quantidade)
@@ -121,21 +100,67 @@ function montarMensagem(dados, itens) {
   }
   linhas.push('');
 
-  if (dados.tipo === 'entrega') {
+  if (pedido.tipo === 'entrega') {
     linhas.push('Tipo: Entrega');
-    linhas.push('Endereço: ' + dados.endereco.trim());
-    linhas.push('Taxa de entrega: ' + formatarReais(calcularTaxa('entrega')));
+    linhas.push('Endereço: ' + pedido.endereco);
+    linhas.push('Taxa de entrega: ' + formatarReais(pedido.taxa));
   } else {
-    // Na retirada o endereço NÃO entra, mesmo que tenha sido digitado.
     linhas.push('Tipo: Retirada no balcão');
   }
 
-  linhas.push('*Total: ' + formatarReais(calcularTotal(itens, dados.tipo)) + '*');
+  linhas.push('*Total: ' + formatarReais(pedido.total) + '*');
   return linhas.join('\n');
 }
 
 function gerarLinkWhatsApp(mensagem) {
   return `https://wa.me/55${NUMERO_PIZZARIA}?text=${encodeURIComponent(mensagem)}`;
+}
+
+// =====================================================
+// COMUNICAÇÃO COM O SERVIDOR (V3)
+// =====================================================
+
+// Busca o cardápio e a taxa. "await" espera a resposta chegar.
+async function carregarDados() {
+  const respostaSabores = await fetch('/api/sabores');
+  const respostaConfig = await fetch('/api/configuracoes');
+
+  if (!respostaSabores.ok || !respostaConfig.ok) {
+    throw new Error('Resposta inesperada do servidor.');
+  }
+
+  sabores = await respostaSabores.json();
+  const config = await respostaConfig.json();
+  taxaEntrega = config.taxaEntrega;
+}
+
+// Envia o pedido. Manda só id, tamanho e quantidade: nada de preço nem total.
+async function enviarPedidoAoServidor(dados, itens) {
+  const corpo = {
+    nome: dados.nome,
+    telefone: dados.telefone,
+    tipo: dados.tipo,
+    itens: itens.map(function (item) {
+      return { saborId: item.saborId, tamanho: item.tamanho, quantidade: item.quantidade };
+    })
+  };
+  // Endereço só vai na entrega (princípio da necessidade).
+  if (dados.tipo === 'entrega') {
+    corpo.endereco = dados.endereco;
+  }
+
+  const resposta = await fetch('/api/pedidos', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(corpo)
+  });
+  const conteudo = await resposta.json();
+
+  if (!resposta.ok) {
+    // 400, 404 ou 409: o servidor manda { erro: '...' }
+    return { erro: conteudo.erro || 'Não foi possível registrar o pedido.' };
+  }
+  return { pedido: conteudo }; // 201: o pedido criado
 }
 
 // =====================================================
@@ -210,13 +235,12 @@ function adicionarAoCarrinho(saborId, tamanho, quantidade) {
     return;
   }
 
-  // Preço congelado: guardamos o preço do momento em que o item entrou.
   carrinho.push({
     saborId: saborId,
     nome: sabor.nome,
     tamanho: tamanho,
     quantidade: quantidade,
-    precoUnitario: sabor.precos[tamanho]
+    precoUnitario: sabor.precos[tamanho] // só para a estimativa na tela
   });
   mostrarCarrinho();
 }
@@ -255,7 +279,6 @@ function mostrarCarrinho() {
   });
 }
 
-// Lê qual radio está marcado.
 function tipoSelecionado() {
   const marcado = document.querySelector('input[name="tipo"]:checked');
   return marcado ? marcado.value : '';
@@ -269,7 +292,6 @@ function mostrarTotal() {
   document.getElementById('total').textContent = formatarReais(calcularTotal(carrinho, tipo));
 }
 
-// Mostra/esconde o endereço conforme o tipo e atualiza o total.
 function atualizarTipo() {
   document.getElementById('bloco-endereco').hidden = (tipoSelecionado() !== 'entrega');
   mostrarTotal();
@@ -294,8 +316,17 @@ function mostrarErros(erros) {
   }
 }
 
-function enviarPedido(evento) {
+// Mostra o número e o total vindos do servidor e o link do WhatsApp.
+function mostrarConfirmacao(pedido) {
+  document.getElementById('texto-confirmacao').textContent =
+    'Pedido nº ' + pedido.id + ' registrado. Total: ' + formatarReais(pedido.total) + '.';
+  document.getElementById('link-whatsapp').href = gerarLinkWhatsApp(montarMensagem(pedido));
+  document.getElementById('confirmacao').hidden = false;
+}
+
+async function enviarPedido(evento) {
   evento.preventDefault(); // sem isto a página recarrega e o carrinho some
+  document.getElementById('confirmacao').hidden = true; // esconde a confirmação do pedido anterior
 
   const dados = lerFormulario();
   const erros = validarPedido(dados, carrinho);
@@ -304,19 +335,55 @@ function enviarPedido(evento) {
     return;
   }
 
-  const mensagem = montarMensagem(dados, carrinho);
-  window.open(gerarLinkWhatsApp(mensagem), '_blank', 'noopener');
+  // Evita clique duplo (dois pedidos iguais) enquanto espera o servidor.
+  const botao = document.getElementById('botao-enviar');
+  botao.disabled = true;
+  botao.textContent = 'Enviando...';
+
+  try {
+    const resultado = await enviarPedidoAoServidor(dados, carrinho);
+    if (resultado.erro) {
+      mostrarErros([resultado.erro]);
+      return;
+    }
+    mostrarConfirmacao(resultado.pedido);
+
+    // Pedido registrado: limpa carrinho e formulário (não guardamos dados à toa).
+    carrinho.length = 0;
+    document.getElementById('form-pedido').reset();
+    atualizarTipo();
+    mostrarCarrinho();
+  } catch (erro) {
+    // fetch falha assim quando o servidor está desligado ou a rede caiu.
+    mostrarErros(['Não foi possível falar com o servidor. Tente de novo.']);
+  } finally {
+    // "finally" roda sempre: com sucesso, com erro ou depois de um return.
+    botao.disabled = false;
+    botao.textContent = 'Finalizar pedido';
+  }
 }
 
 // =====================================================
 // INÍCIO
 // =====================================================
 
-for (const radio of document.querySelectorAll('input[name="tipo"]')) {
-  radio.addEventListener('change', atualizarTipo);
-}
-document.getElementById('form-pedido').addEventListener('submit', enviarPedido);
+async function iniciar() {
+  for (const radio of document.querySelectorAll('input[name="tipo"]')) {
+    radio.addEventListener('change', atualizarTipo);
+  }
+  document.getElementById('form-pedido').addEventListener('submit', enviarPedido);
 
-mostrarCardapio();
-mostrarCarrinho();
-atualizarTipo();
+  mostrarCarrinho();
+  atualizarTipo();
+
+  try {
+    await carregarDados();
+    mostrarCardapio();
+    mostrarTotal();
+  } catch (erro) {
+    document.getElementById('cardapio').textContent =
+      'Não foi possível carregar o cardápio. Verifique se o servidor está ligado.';
+  }
+}
+
+iniciar();
