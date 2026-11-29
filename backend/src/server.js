@@ -1,4 +1,6 @@
+const path = require('path');
 const express = require('express');
+const { TAXA_ENTREGA } = require('./data/sabores');
 const saboresRouter = require('./routes/sabores');
 const pedidosRouter = require('./routes/pedidos');
 
@@ -7,9 +9,18 @@ const PORT = 3000;
 
 app.use(express.json());
 
-// Rota de saúde / verificação rápida
-app.get('/', (req, res) => {
+// Entrega os arquivos do front (index.html, style.css, script.js).
+// Só a pasta frontend: nunca a raiz do projeto (lá estão .git e, no futuro, o .env).
+app.use(express.static(path.join(__dirname, '..', '..', 'frontend')));
+
+// Rota de saúde / verificação rápida (saiu do "/", que agora é a página)
+app.get('/api/saude', (req, res) => {
   res.json({ status: 'ok', mensagem: 'API da Pizzaria do Seu João rodando' });
+});
+
+// Configurações que o front precisa conhecer (a taxa fica num lugar só: o servidor)
+app.get('/api/configuracoes', (req, res) => {
+  res.json({ taxaEntrega: TAXA_ENTREGA });
 });
 
 app.use('/api/sabores', saboresRouter);
