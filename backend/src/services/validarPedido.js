@@ -3,6 +3,15 @@ const { TAMANHOS, sabores } = require('../data/sabores');
 // Limite para evitar pedidos absurdos (ex.: 1.000.000 de pizzas)
 const QUANTIDADE_MAXIMA = 50;
 
+// Revisão do passo 8, item 2: limites iguais aos maxlength do index.html.
+// O maxlength do HTML pode ser ignorado (ex.: com curl); aqui não.
+const TAMANHO_MAXIMO = { nome: 60, telefone: 20, endereco: 120 };
+
+// Revisão do passo 8, item 1: caracteres de controle (quebra de linha, tab etc.).
+// Não fazem sentido em nome, telefone ou endereço e permitiriam criar
+// linhas falsas na mensagem do WhatsApp (ex.: um "Total: R$ 1,00" inventado).
+const CARACTERES_DE_CONTROLE = /[\u0000-\u001F\u007F\u0085\u2028\u2029]/;
+
 // Deixa só dígitos e garante o prefixo 55 (mesma regra da V2)
 function normalizarTelefone(texto) {
   const digitos = String(texto).replace(/\D/g, '');
@@ -15,6 +24,18 @@ function normalizarTelefone(texto) {
 // true se for um texto com algo além de espaços
 function textoPreenchido(valor) {
   return typeof valor === 'string' && valor.trim() !== '';
+}
+
+// Devolve a mensagem de erro se o texto for longo demais ou tiver
+// caracteres de controle; devolve null se estiver tudo certo.
+function problemaNoTexto(valor, rotulo, maximo) {
+  if (valor.trim().length > maximo) {
+    return `${rotulo} deve ter no máximo ${maximo} caracteres.`;
+  }
+  if (CARACTERES_DE_CONTROLE.test(valor)) {
+    return `${rotulo} não pode ter quebras de linha nem caracteres de controle.`;
+  }
+  return null;
 }
 
 // Devolve null se o pedido for válido,
@@ -30,8 +51,17 @@ function validarPedido(corpo, listaSabores = sabores) {
   if (!textoPreenchido(nome)) {
     return { status: 400, erro: 'Informe o nome.' };
   }
+  const problemaNome = problemaNoTexto(nome, 'O nome', TAMANHO_MAXIMO.nome);
+  if (problemaNome) {
+    return { status: 400, erro: problemaNome };
+  }
+
   if (!textoPreenchido(telefone)) {
     return { status: 400, erro: 'Informe o telefone.' };
+  }
+  const problemaTelefone = problemaNoTexto(telefone, 'O telefone', TAMANHO_MAXIMO.telefone);
+  if (problemaTelefone) {
+    return { status: 400, erro: problemaTelefone };
   }
   const telefoneNormalizado = normalizarTelefone(telefone);
   if (telefoneNormalizado.length !== 12 && telefoneNormalizado.length !== 13) {
@@ -40,8 +70,14 @@ function validarPedido(corpo, listaSabores = sabores) {
   if (tipo !== 'entrega' && tipo !== 'retirada') {
     return { status: 400, erro: 'O tipo deve ser "entrega" ou "retirada".' };
   }
-  if (tipo === 'entrega' && !textoPreenchido(endereco)) {
-    return { status: 400, erro: 'Para entrega, informe o endereço.' };
+  if (tipo === 'entrega') {
+    if (!textoPreenchido(endereco)) {
+      return { status: 400, erro: 'Para entrega, informe o endereço.' };
+    }
+    const problemaEndereco = problemaNoTexto(endereco, 'O endereço', TAMANHO_MAXIMO.endereco);
+    if (problemaEndereco) {
+      return { status: 400, erro: problemaEndereco };
+    }
   }
 
   // 400: lista de itens

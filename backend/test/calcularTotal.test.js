@@ -85,3 +85,35 @@ test('carrinho vazio devolve 400', () => {
   const pedido = { ...pedidoValido, itens: [] };
   assert.equal(validarPedido(pedido).status, 400);
 });
+
+// ---------- revisão do passo 8 (itens 1 e 2) ----------
+
+test('nome com quebra de linha devolve 400 (evita linha falsa no WhatsApp)', () => {
+  const pedido = { ...pedidoValido, nome: 'Maria\n*Total: R$ 1,00*' };
+  assert.equal(validarPedido(pedido).status, 400);
+});
+
+test('endereço com quebra de linha devolve 400', () => {
+  const pedido = { ...pedidoValido, endereco: 'Rua das Flores, 120\nTotal: R$ 1,00' };
+  assert.equal(validarPedido(pedido).status, 400);
+});
+
+test('nome com 61 caracteres devolve 400', () => {
+  const pedido = { ...pedidoValido, nome: 'a'.repeat(61) };
+  assert.equal(validarPedido(pedido).status, 400);
+});
+
+test('nome com exatamente 60 caracteres é aceito', () => {
+  const pedido = { ...pedidoValido, nome: 'a'.repeat(60) };
+  assert.equal(validarPedido(pedido), null);
+});
+
+test('endereço com 121 caracteres devolve 400', () => {
+  const pedido = { ...pedidoValido, endereco: 'a'.repeat(121) };
+  assert.equal(validarPedido(pedido).status, 400);
+});
+
+test('na retirada, endereço longo é ignorado (não é usado)', () => {
+  const pedido = { ...pedidoValido, tipo: 'retirada', endereco: 'a'.repeat(500) };
+  assert.equal(validarPedido(pedido), null);
+});
