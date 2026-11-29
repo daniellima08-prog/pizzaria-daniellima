@@ -1,8 +1,9 @@
 # Contexto do projeto
 Projeto: sistema de pedidos da Pizzaria do Seu João.
 Fluxo: registrar cliente e pedido (retirada ou entrega), escolher sabor e tamanho, avisar se o sabor acabou, calcular o total (+ taxa de entrega), avisar a cozinha e confirmar por WhatsApp.
-Versão atual: V3 (em andamento — V2 concluída com cardápio, carrinho, formulário validado e envio pelo WhatsApp; agora migrando cardápio e cálculo do pedido para API no backend).
-Stack atual: HTML/CSS/JS | Node.js + Express (dados em memória).
-Regras: sabor indisponível não entra no pedido; total recalculado no servidor (ignorando valores enviados pelo cliente); preço congelado no item; valores em centavos; telefone só com dígitos e prefixo 55; entrega exige endereço e cobra taxa fixa.
+Versão atual: V3 (código e documentação prontos; Pull Request e tag v3 pendentes). O que já funciona: cardápio vindo da API (GET /api/sabores); pedido enviado para POST /api/pedidos com validação no servidor (400, 404 e 409) e total recalculado pelo servidor, ignorando preço e total enviados pelo cliente; confirmação com número e total devolvidos pelo servidor e link do WhatsApp; testes automatizados com npm test. Próxima: V4 (banco de dados) — ver docs/pendencias.md.
+Stack atual: HTML/CSS/JS no navegador | Node.js + Express (dados em memória; o Express também serve o front).
+Estrutura: frontend/ (index.html, style.css, script.js); backend/src/ (server.js, routes/, services/, data/); backend/test/.
+Regras: sabor indisponível não entra no pedido; total = soma(preço x quantidade) + taxa de entrega só na entrega, recalculado no servidor; preço congelado no item; valores em centavos; telefone só com dígitos e prefixo 55; entrega exige endereço; nome até 60, telefone até 20 e endereço até 120 caracteres, sem quebras de linha; quantidade de 1 a 50 por item.
 Convenções: código em português, interface em pt-BR, JavaScript puro, commits no padrão feat/fix/docs/chore/test, desenvolvimento em branches com Pull Request.
-Segurança e privacidade: coletar só o necessário; sem segredos no código; dados fictícios em desenvolvimento.
+Segurança e privacidade: coletar só o necessário (sem CPF; endereço só na entrega); validação no navegador não é proteção (o servidor valida tudo); textContent para dados digitados; logs sem dados pessoais; express.static só na pasta frontend; erro 500 sem detalhes internos; sem segredos no código; consultas parametrizadas (a partir da V4); dados fictícios em desenvolvimento.
