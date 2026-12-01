@@ -67,6 +67,7 @@ Aplicando os princípios da **necessidade**, **segurança** e **prevenção** (A
 | **Banco de Dados (MySQL)** | Implementado na V4 (produção na V7, com TLS) | Todas as colunas das tabelas (`pedidos`, `itens_pedido`, etc.). | Acesso bloqueado para a rede externa; acessível apenas pelo backend local via `.env`. | 
 | **Painel da Cozinha** | Implementado na V5 (com senha na V6) | Número do pedido, hora, itens e tipo (entrega ou retirada). | Telefone e endereço completo do cliente. | 
 | **Painel Admin (Seu João)** | Implementado na V6 | Todos os dados dos pedidos e do cardápio (somente com senha). | Acesso sem senha é bloqueado (`HTTP 401`). | 
+| **Via impressa da cozinha** | Implementado na V8 (ADR-009) | Número do pedido, hora, tipo e itens. | Nome, telefone e endereço (o papel não é anonimizado, por isso esses dados nunca vão para a via). | 
 
 ## 6. Direitos do titular (pedido de eliminação)
 
@@ -113,6 +114,8 @@ Em atendimento aos princípios da **segurança**, **prevenção** e **responsabi
 * **V6 (implementado):** rotas do admin e da cozinha protegidas por senhas em variáveis de ambiente (`SENHA_ADMIN` e `SENHA_COZINHA` no `.env`), comparadas em tempo constante; limites dessa proteção no ADR-005.
 
 * **V7 (implementado):** HTTPS automático do Render; conexão com o banco de produção criptografada e com certificado verificado (`DB_SSL=true`); banco remoto sem TLS é recusado pelo código; cabeçalhos de segurança (CSP, `nosniff`, HSTS); CORS só para `FRONT_ORIGIN`; limite de requisições por IP (429) contra pedidos falsos e tentativas de senha; senhas de produção só no painel do provedor. Passo a passo e checklist em `docs/publicacao.md`.
+
+* **V8 (implementado):** forma de pagamento só informativa (nenhum dado de cartão ou Pix é coletado; ADR-007); horário de funcionamento calculado no servidor no fuso de Fortaleza, sem confiar no relógio do cliente (ADR-008); via impressa da cozinha sem dados pessoais, com teste automático garantindo isso (ADR-009).
 
 ## 8. Em caso de incidente
 

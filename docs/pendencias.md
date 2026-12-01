@@ -23,3 +23,7 @@ Itens da revisão do passo 8 da V3 (ver `docs/prompts.md`, linha 009) e o que su
 | 13 | Senha única do admin e da cozinha (sem usuários individuais) | Média | Futuro | Limites no ADR-005. |
 | 14 | Limite de requisições fica na memória (zera ao reiniciar; não vale entre várias instâncias) | Baixa | Futuro | Suficiente para um servidor só; com várias instâncias, usar um armazenamento compartilhado. |
 | 15 | Cold start do plano gratuito do Render | Baixa | Futuro | Plano pago ou aceitar a espera (docs/publicacao.md). |
+| 16 | Horário de funcionamento é o mesmo para todos os dias (sem domingo ou feriado diferente) | Baixa | Futuro | Limite registrado no ADR-008. |
+| 17 | Pagamento é só informativo (sem Pix ou cartão online) | Baixa | Futuro | Decisão do ADR-007: pagamento online exige provedor e cuidados extras de segurança. |
+| 18 | A via da cozinha abre a janela de impressão a cada pedido (não imprime sozinha) | Baixa | Futuro | Limite do navegador (ADR-009); impressão automática exigiria um programa instalado na cozinha. |
+| 19 | Pull Requests das evoluções da V8 revisados por um colega | — | Com a turma | Depende de outra pessoa; os branches e as issues estão prontos. |
