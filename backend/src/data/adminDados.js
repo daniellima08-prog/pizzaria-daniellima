@@ -1,5 +1,5 @@
 // Camada de dados do admin (V6). Todas as consultas parametrizadas.
-const { obterPool } = require('../db');
+const { obterPool, comTransacao } = require('../db');
 const { TAMANHOS } = require('../services/regras');
 
 // Todos os sabores, inclusive esgotados e desativados (o cardápio público não mostra os desativados)
@@ -33,11 +33,10 @@ async function saborExiste(id) {
   return linhas.length > 0;
 }
 
-// Cria o sabor e os 3 preços numa transação (ou entra tudo, ou nada)
+// Cria o sabor e os 3 preços numa transação (ou entra tudo, ou nada).
+// Nome repetido gera ER_DUP_ENTRY, que vira 409 na rota.
 async function criarSabor({ nome, precos }) {
-  const conexao = await obterPool().getConnection();
-  try {
-    await conexao.beginTransaction();
+  return comTransacao(async (conexao) => {
     const [resultado] = await conexao.execute(
       'INSERT INTO sabores (nome, disponivel, ativo) VALUES (?, TRUE, TRUE)',
       [nome]
@@ -48,21 +47,13 @@ async function criarSabor({ nome, precos }) {
         [resultado.insertId, tamanho, precos[tamanho]]
       );
     }
-    await conexao.commit();
     return resultado.insertId;
-  } catch (erro) {
-    await conexao.rollback();
-    throw erro; // ER_DUP_ENTRY (nome repetido) vira 409 na rota
-  } finally {
-    conexao.release();
-  }
+  });
 }
 
 // Atualiza nome e preços. Pedidos antigos NÃO mudam: o preço deles foi copiado (V4).
 async function atualizarSabor(id, { nome, precos }) {
-  const conexao = await obterPool().getConnection();
-  try {
-    await conexao.beginTransaction();
+  await comTransacao(async (conexao) => {
     await conexao.execute('UPDATE sabores SET nome = ? WHERE id = ?', [nome, id]);
     for (const tamanho of TAMANHOS) {
       await conexao.execute(
@@ -71,13 +62,7 @@ async function atualizarSabor(id, { nome, precos }) {
         [id, tamanho, precos[tamanho], precos[tamanho]]
       );
     }
-    await conexao.commit();
-  } catch (erro) {
-    await conexao.rollback();
-    throw erro;
-  } finally {
-    conexao.release();
-  }
+  });
 }
 
 async function alterarDisponibilidade(id, disponivel) {

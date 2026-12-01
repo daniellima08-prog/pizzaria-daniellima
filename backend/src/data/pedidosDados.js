@@ -1,13 +1,10 @@
 // Camada de dados: gravação e anonimização de pedidos.
-const { obterPool } = require('../db');
+const { obterPool, comTransacao } = require('../db');
 
 // Grava o pedido e seus itens numa TRANSAÇÃO: ou entra tudo, ou nada.
-// Se qualquer INSERT falhar, o ROLLBACK desfaz o que já tinha sido gravado.
+// Se qualquer INSERT falhar, o comTransacao (db.js) faz o ROLLBACK.
 async function criarPedido(pedido) {
-  const conexao = await obterPool().getConnection();
-  try {
-    await conexao.beginTransaction(); // START TRANSACTION
-
+  return comTransacao(async (conexao) => {
     // 1º INSERT: o pedido
     const [resultado] = await conexao.execute(
       `INSERT INTO pedidos
@@ -32,15 +29,8 @@ async function criarPedido(pedido) {
       'SELECT criado_em FROM pedidos WHERE id = ?',
       [pedidoId]
     );
-
-    await conexao.commit(); // COMMIT: confirma tudo de uma vez
     return { id: pedidoId, criadoEm };
-  } catch (erro) {
-    await conexao.rollback(); // ROLLBACK: desfaz tudo desta transação
-    throw erro;
-  } finally {
-    conexao.release(); // devolve a conexão ao pool, com sucesso ou erro
-  }
+  });
 }
 
 // LGPD (ADR-001): apaga nome, telefone e endereço dos pedidos criados há mais
