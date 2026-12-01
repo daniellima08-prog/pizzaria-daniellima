@@ -7,10 +7,34 @@ const pedidosRouter = require('./routes/pedidos');
 const adminRouter = require('./routes/admin');
 const { obterTaxaEntrega } = require('./data/configuracoesDados');
 const { obterPool } = require('./db');
+const { cabecalhosDeSeguranca, cors } = require('./middlewares/seguranca');
+const { criarLimite } = require('./middlewares/limiteRequisicoes');
 
 const app = express();
 
+// V7: em produção o Render fica na frente do servidor (proxy). Isto faz o req.ip
+// ser o IP do cliente (usado no limite de requisições), e não o do proxy.
+if (process.env.NODE_ENV === 'production') {
+  app.set('trust proxy', 1);
+}
+app.disable('x-powered-by'); // não anunciar que é Express
+
+app.use(cabecalhosDeSeguranca);
+app.use(cors);
 app.use(express.json()); // corpo JSON de até 100 KB (padrão)
+
+// V7: limites por IP (configuráveis no .env)
+const UM_MINUTO = 60 * 1000;
+app.post('/api/pedidos', criarLimite({
+  maximo: Number(process.env.LIMITE_PEDIDOS_POR_MINUTO || 10),
+  janelaMs: UM_MINUTO,
+  mensagem: 'Muitos pedidos em pouco tempo. Aguarde um minuto.'
+}));
+app.use('/api/admin', criarLimite({
+  maximo: Number(process.env.LIMITE_ADMIN_POR_MINUTO || 60),
+  janelaMs: UM_MINUTO,
+  mensagem: 'Muitas tentativas. Aguarde um minuto.'
+}));
 
 // Entrega os arquivos do front. Só a pasta frontend: nunca a raiz do projeto
 // (lá estão .git e backend/.env com as senhas do banco).

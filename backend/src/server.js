@@ -1,10 +1,11 @@
 const app = require('./app');
 const { obterPool } = require('./db');
 
-const PORT = 3000;
+// V7: em produção a porta vem do provedor (variável PORT); no computador, 3000
+const PORT = Number(process.env.PORT || 3000);
 
 app.listen(PORT, async () => {
-  console.log(`Servidor rodando em http://localhost:${PORT}`);
+  console.log(`Servidor rodando na porta ${PORT}`);
   // V6: avisa se as senhas do admin e da cozinha estão faltando ou curtas demais
   for (const nome of ['SENHA_ADMIN', 'SENHA_COZINHA']) {
     const senha = process.env[nome] || '';

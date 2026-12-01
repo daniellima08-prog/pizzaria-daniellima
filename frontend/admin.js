@@ -1,3 +1,6 @@
+// V7: endereço da API vem do config.js (vazio = mesmo servidor)
+const API = window.API_BASE || '';
+
 // Painel do admin (V6). Fala só com /api/admin/*, que exige a senha.
 // A senha fica numa variável (memória da aba): não vai para localStorage nem cookie.
 let senhaAdmin = '';
@@ -30,7 +33,7 @@ async function api(metodo, url, corpo) {
     opcoes.headers['Content-Type'] = 'application/json';
     opcoes.body = JSON.stringify(corpo);
   }
-  const resposta = await fetch(url, opcoes);
+  const resposta = await fetch(API + url, opcoes);
   const conteudo = await resposta.json().catch(() => ({}));
   if (resposta.status === 401) {
     sair('Senha incorreta ou sessão encerrada.');
