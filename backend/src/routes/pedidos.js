@@ -1,62 +1,65 @@
 const express = require('express');
-const { sabores } = require('../data/sabores');
 const { validarPedido, normalizarTelefone } = require('../services/validarPedido');
 const { calcularTotal } = require('../services/calcularTotal');
+const { listarSabores } = require('../data/saboresDados');
+const { obterTaxaEntrega } = require('../data/configuracoesDados');
+const { criarPedido } = require('../data/pedidosDados');
 
 const router = express.Router();
 
-// Pedidos guardados só na memória: somem quando o servidor reinicia (banco só na V4).
-const pedidos = [];
-let proximoId = 1;
-
 // POST /api/pedidos
-router.post('/', (req, res) => {
-  // 1. Validar: se houver problema, responde com o código certo e para aqui.
-  const problema = validarPedido(req.body);
-  if (problema) {
-    return res.status(problema.status).json({ erro: problema.erro });
-  }
+router.post('/', async (req, res, next) => {
+  try {
+    // 1. Buscar no banco o cardápio atual e validar o pedido contra ele
+    const listaSabores = await listarSabores();
+    const problema = validarPedido(req.body, listaSabores);
+    if (problema) {
+      return res.status(problema.status).json({ erro: problema.erro });
+    }
 
-  const { nome, telefone, tipo, endereco, itens } = req.body;
+    // Só estes campos são lidos do corpo: "total", "precoUnitario" etc. enviados
+    // pelo cliente são ignorados.
+    const { nome, telefone, tipo, endereco, itens } = req.body;
 
-  // 2. Montar os itens com o preço DO SERVIDOR (preço congelado no pedido).
-  //    Qualquer preço que o cliente tenha mandado é ignorado.
-  const itensDoPedido = itens.map((item) => {
-    const sabor = sabores.find((s) => s.id === item.saborId);
-    return {
-      saborId: sabor.id,
-      nome: sabor.nome,
-      tamanho: item.tamanho,
-      quantidade: item.quantidade,
-      precoUnitario: sabor.precos[item.tamanho]
+    // 2. Montar os itens com nome e preço DO BANCO (preço congelado no pedido)
+    const itensDoPedido = itens.map((item) => {
+      const sabor = listaSabores.find((s) => s.id === item.saborId);
+      return {
+        saborId: sabor.id,
+        nome: sabor.nome,
+        tamanho: item.tamanho,
+        quantidade: item.quantidade,
+        precoUnitario: sabor.precos[item.tamanho]
+      };
+    });
+
+    // 3. Recalcular o total com a taxa do banco
+    const taxaEntrega = await obterTaxaEntrega();
+    const { subtotal, taxa, total } = calcularTotal(itensDoPedido, tipo, taxaEntrega, listaSabores);
+
+    // 4. Só os campos necessários (endereço só na entrega)
+    const pedido = {
+      nome: nome.trim(),
+      telefone: normalizarTelefone(telefone),
+      tipo,
+      endereco: tipo === 'entrega' ? endereco.trim() : null,
+      itens: itensDoPedido,
+      subtotal,
+      taxa,
+      total
     };
-  });
 
-  // 3. Recalcular o total aqui. Um "total" enviado pelo cliente nunca é lido.
-  const { subtotal, taxa, total } = calcularTotal(itensDoPedido, tipo);
+    // 5. Gravar pedido + itens numa transação
+    const { id, criadoEm } = await criarPedido(pedido);
 
-  // 4. Montar o pedido só com os campos que o sistema precisa.
-  const pedido = {
-    id: proximoId++,
-    nome: nome.trim(),
-    telefone: normalizarTelefone(telefone),
-    tipo,
-    endereco: tipo === 'entrega' ? endereco.trim() : null,
-    itens: itensDoPedido,
-    subtotal,
-    taxa,
-    total,
-    status: 'novo',
-    criadoEm: new Date().toISOString()
-  };
+    // Log sem dados pessoais: só número e total
+    console.log(`Pedido ${id} criado: total ${total} centavos`);
 
-  pedidos.push(pedido);
-
-  // Log sem dados pessoais: só número e total.
-  console.log(`Pedido ${pedido.id} criado: total ${pedido.total} centavos`);
-
-  // 5. 201 Created: o recurso foi criado.
-  return res.status(201).json(pedido);
+    // 6. 201 Created
+    return res.status(201).json({ id, ...pedido, status: 'novo', criadoEm });
+  } catch (erro) {
+    return next(erro);
+  }
 });
 
 module.exports = router;

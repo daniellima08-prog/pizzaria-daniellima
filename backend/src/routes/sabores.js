@@ -1,12 +1,15 @@
 const express = require('express');
-const { sabores } = require('../data/sabores');
+const { listarSabores } = require('../data/saboresDados');
 
 const router = express.Router();
 
-// GET /api/sabores
-router.get('/', (req, res) => {
-  res.json(sabores);
+// GET /api/sabores: o cardápio vem do banco (V4)
+router.get('/', async (req, res, next) => {
+  try {
+    res.json(await listarSabores());
+  } catch (erro) {
+    next(erro); // vai para o tratamento de erros do app.js (500 genérico)
+  }
 });
 
 module.exports = router;
-

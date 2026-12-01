@@ -1,15 +1,8 @@
-const { TAMANHOS, sabores } = require('../data/sabores');
+// Validação do pedido no servidor. Função pura: recebe a lista de sabores por parâmetro.
+const { TAMANHOS, QUANTIDADE_MAXIMA, MAXIMO_ITENS, TAMANHO_MAXIMO } = require('./regras');
 
-// Limite para evitar pedidos absurdos (ex.: 1.000.000 de pizzas)
-const QUANTIDADE_MAXIMA = 50;
-
-// Revisão do passo 8, item 2: limites iguais aos maxlength do index.html.
-// O maxlength do HTML pode ser ignorado (ex.: com curl); aqui não.
-const TAMANHO_MAXIMO = { nome: 60, telefone: 20, endereco: 120 };
-
-// Revisão do passo 8, item 1: caracteres de controle (quebra de linha, tab etc.).
-// Não fazem sentido em nome, telefone ou endereço e permitiriam criar
-// linhas falsas na mensagem do WhatsApp (ex.: um "Total: R$ 1,00" inventado).
+// Caracteres de controle (quebra de linha, tab etc.): não fazem sentido em nome,
+// telefone ou endereço e permitiriam linhas falsas na mensagem do WhatsApp (revisão da V3).
 const CARACTERES_DE_CONTROLE = /[\u0000-\u001F\u007F\u0085\u2028\u2029]/;
 
 // Deixa só dígitos e garante o prefixo 55 (mesma regra da V2)
@@ -19,6 +12,22 @@ function normalizarTelefone(texto) {
     return digitos;
   }
   return '55' + digitos;
+}
+
+// Pendência 7 da V3: DDD de 11 a 99 sem zero (não existem DDDs como 00 ou 20)
+// e celular (9 dígitos) começando com 9.
+function telefoneValido(telefoneNormalizado) {
+  if (telefoneNormalizado.length !== 12 && telefoneNormalizado.length !== 13) {
+    return false;
+  }
+  const ddd = telefoneNormalizado.slice(2, 4);
+  if (!/^[1-9][1-9]$/.test(ddd)) {
+    return false;
+  }
+  if (telefoneNormalizado.length === 13 && telefoneNormalizado[4] !== '9') {
+    return false;
+  }
+  return true;
 }
 
 // true se for um texto com algo além de espaços
@@ -40,8 +49,8 @@ function problemaNoTexto(valor, rotulo, maximo) {
 
 // Devolve null se o pedido for válido,
 // ou { status, erro } com o código HTTP e a mensagem do primeiro problema.
-function validarPedido(corpo, listaSabores = sabores) {
-  if (!corpo || typeof corpo !== 'object') {
+function validarPedido(corpo, listaSabores) {
+  if (!corpo || typeof corpo !== 'object' || Array.isArray(corpo)) {
     return { status: 400, erro: 'Corpo da requisição inválido.' };
   }
 
@@ -63,10 +72,10 @@ function validarPedido(corpo, listaSabores = sabores) {
   if (problemaTelefone) {
     return { status: 400, erro: problemaTelefone };
   }
-  const telefoneNormalizado = normalizarTelefone(telefone);
-  if (telefoneNormalizado.length !== 12 && telefoneNormalizado.length !== 13) {
-    return { status: 400, erro: 'Telefone inválido. Use DDD + número.' };
+  if (!telefoneValido(normalizarTelefone(telefone))) {
+    return { status: 400, erro: 'Telefone inválido. Use DDD + número, ex.: (85) 99999-1234.' };
   }
+
   if (tipo !== 'entrega' && tipo !== 'retirada') {
     return { status: 400, erro: 'O tipo deve ser "entrega" ou "retirada".' };
   }
@@ -84,10 +93,17 @@ function validarPedido(corpo, listaSabores = sabores) {
   if (!Array.isArray(itens) || itens.length === 0) {
     return { status: 400, erro: 'O pedido precisa ter pelo menos um item.' };
   }
+  if (itens.length > MAXIMO_ITENS) {
+    return { status: 400, erro: `O pedido pode ter no máximo ${MAXIMO_ITENS} itens.` };
+  }
 
   for (const item of itens) {
     if (!item || typeof item !== 'object') {
       return { status: 400, erro: 'Item inválido.' };
+    }
+    // Pendência 6 da V3: saborId em formato errado (ex.: texto "1") é 400, não 404
+    if (!Number.isInteger(item.saborId) || item.saborId < 1) {
+      return { status: 400, erro: 'O saborId deve ser um número inteiro positivo.' };
     }
     if (!TAMANHOS.includes(item.tamanho)) {
       return { status: 400, erro: 'Tamanho inválido. Use P, M ou G.' };
