@@ -405,12 +405,28 @@ async function enviarPedido(evento) {
     // "finally" roda sempre: com sucesso, com erro ou depois de um return.
     botao.disabled = false;
     botao.textContent = 'Finalizar pedido';
+    verificarLoja(); // se a loja fechou nesse meio tempo, o botão volta desligado
   }
 }
 
 // =====================================================
 // INÍCIO
 // =====================================================
+
+// V8: mostra se a pizzaria está fechada e desliga o botão (o servidor também recusa: 409)
+async function verificarLoja() {
+  const resposta = await fetch(API + '/api/status-loja');
+  if (!resposta.ok) {
+    return;
+  }
+  const loja = await resposta.json();
+  const aviso = document.getElementById('aviso-loja');
+  aviso.hidden = loja.aberta;
+  aviso.textContent = loja.aberta
+    ? ''
+    : 'Estamos fechados agora. Horário de funcionamento: ' + loja.abertura + ' às ' + loja.fechamento + '.';
+  document.getElementById('botao-enviar').disabled = !loja.aberta;
+}
 
 async function iniciar() {
   for (const radio of document.querySelectorAll('input[name="tipo"]')) {
@@ -428,6 +444,7 @@ async function iniciar() {
     await carregarDados();
     mostrarCardapio();
     mostrarTotal();
+    await verificarLoja();
   } catch (erro) {
     document.getElementById('cardapio').textContent =
       'Não foi possível carregar o cardápio. Verifique se o servidor está ligado.';

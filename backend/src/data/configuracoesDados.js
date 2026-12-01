@@ -13,4 +13,17 @@ async function obterTaxaEntrega() {
   return linhas[0].valor;
 }
 
-module.exports = { obterTaxaEntrega };
+// V8: horário de funcionamento (minutos desde 00:00). Sem as linhas: aberto o dia todo.
+async function obterHorario() {
+  const [linhas] = await obterPool().execute(
+    'SELECT chave, valor FROM configuracoes WHERE chave IN (?, ?)',
+    ['horario_abertura', 'horario_fechamento']
+  );
+  const valores = Object.fromEntries(linhas.map((linha) => [linha.chave, linha.valor]));
+  return {
+    abertura: valores.horario_abertura ?? 0,
+    fechamento: valores.horario_fechamento ?? 1440
+  };
+}
+
+module.exports = { obterTaxaEntrega, obterHorario };

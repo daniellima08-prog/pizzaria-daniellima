@@ -143,6 +143,12 @@ async function carregarTudo() {
   if (taxa.ok) {
     document.getElementById('taxa').value = centavosParaReais(taxa.conteudo.taxaEntrega);
   }
+
+  const horario = await api('GET', '/api/admin/horario');
+  if (horario.ok) {
+    document.getElementById('abertura').value = horario.conteudo.abertura;
+    document.getElementById('fechamento').value = horario.conteudo.fechamento;
+  }
   return true;
 }
 
@@ -183,6 +189,15 @@ document.getElementById('form-taxa').addEventListener('submit', async function (
     taxaEntrega: reaisParaCentavos(document.getElementById('taxa').value)
   });
   await concluir(r, 'Taxa de entrega salva.');
+});
+
+document.getElementById('form-horario').addEventListener('submit', async function (evento) {
+  evento.preventDefault();
+  const r = await api('PUT', '/api/admin/horario', {
+    abertura: document.getElementById('abertura').value.trim(),
+    fechamento: document.getElementById('fechamento').value.trim()
+  });
+  await concluir(r, 'Horário salvo.');
 });
 
 document.getElementById('form-anonimizar').addEventListener('submit', async function (evento) {

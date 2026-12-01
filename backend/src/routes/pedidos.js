@@ -2,7 +2,8 @@ const express = require('express');
 const { validarPedido } = require('../services/validarPedido');
 const { montarPedido, problemaNoTroco } = require('../services/montarPedido');
 const { listarSabores } = require('../data/saboresDados');
-const { obterTaxaEntrega } = require('../data/configuracoesDados');
+const { obterTaxaEntrega, obterHorario } = require('../data/configuracoesDados');
+const { estaAberta, minutosNoFuso, minutosParaTexto } = require('../services/horario');
 const {
   criarPedido,
   listarPedidosPorStatus,
@@ -26,6 +27,14 @@ const router = express.Router();
 // POST /api/pedidos
 router.post('/', async (req, res, next) => {
   try {
+    // 0. V8: fora do horário de funcionamento, o pedido não entra (409)
+    const horario = await obterHorario();
+    if (!estaAberta(minutosNoFuso(new Date()), horario.abertura, horario.fechamento)) {
+      return res.status(409).json({
+        erro: `A pizzaria está fechada agora. Horário: ${minutosParaTexto(horario.abertura)} às ${minutosParaTexto(horario.fechamento)}.`
+      });
+    }
+
     // 1. Buscar no banco o cardápio atual e validar o pedido contra ele
     const listaSabores = await listarSabores();
     const problema = validarPedido(req.body, listaSabores);

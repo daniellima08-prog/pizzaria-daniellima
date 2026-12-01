@@ -11,9 +11,11 @@ const {
   atualizarSabor,
   alterarDisponibilidade,
   alterarAtivo,
-  atualizarTaxaEntrega
+  atualizarTaxaEntrega,
+  atualizarHorario
 } = require('../data/adminDados');
-const { obterTaxaEntrega } = require('../data/configuracoesDados');
+const { obterTaxaEntrega, obterHorario } = require('../data/configuracoesDados');
+const { validarHorario, textoParaMinutos, minutosParaTexto } = require('../services/horario');
 const { anonimizarAntigos, anonimizarPorTelefone } = require('../data/pedidosDados');
 
 const router = express.Router();
@@ -129,6 +131,30 @@ router.put('/taxa-entrega', async (req, res, next) => {
     await atualizarTaxaEntrega(valor);
     console.log(`Admin: taxa de entrega = ${valor}`);
     return res.json({ taxaEntrega: valor });
+  } catch (erro) {
+    return next(erro);
+  }
+});
+
+// V8: horário de funcionamento   GET / PUT { abertura: "18:00", fechamento: "23:30" }
+router.get('/horario', async (req, res, next) => {
+  try {
+    const horario = await obterHorario();
+    res.json({ abertura: minutosParaTexto(horario.abertura), fechamento: minutosParaTexto(horario.fechamento) });
+  } catch (erro) {
+    next(erro);
+  }
+});
+
+router.put('/horario', async (req, res, next) => {
+  try {
+    const problema = validarHorario(req.body);
+    if (problema) {
+      return res.status(problema.status).json({ erro: problema.erro });
+    }
+    await atualizarHorario(textoParaMinutos(req.body.abertura), textoParaMinutos(req.body.fechamento));
+    console.log(`Admin: horário ${req.body.abertura} às ${req.body.fechamento}`);
+    return res.json({ abertura: req.body.abertura, fechamento: req.body.fechamento });
   } catch (erro) {
     return next(erro);
   }
