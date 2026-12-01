@@ -62,7 +62,7 @@ Aplicando os princípios da **necessidade**, **segurança** e **prevenção** (A
 | ----- | ----- | ----- | ----- | 
 | **Cliente (Front-end)** | Já existe (V2–V3) | Apenas os dados do próprio pedido na tela de confirmação. | Pedidos ou dados de outros clientes. | 
 | **Logs do Servidor** | Já existe (V3) | Número do pedido, código HTTP e valor total. | Nenhum dado pessoal (`nome`, `telefone` ou `endereco` nunca são gravados nos logs). | 
-| **Banco de Dados (MySQL)** | Implementado na V4 | Todas as colunas das tabelas (`pedidos`, `itens_pedido`, etc.). | Acesso bloqueado para a rede externa; acessível apenas pelo backend local via `.env`. | 
+| **Banco de Dados (MySQL)** | Implementado na V4 (produção na V7, com TLS) | Todas as colunas das tabelas (`pedidos`, `itens_pedido`, etc.). | Acesso bloqueado para a rede externa; acessível apenas pelo backend local via `.env`. | 
 | **Painel da Cozinha** | Implementado na V5 (com senha na V6) | Número do pedido, hora, itens e tipo (entrega ou retirada). | Telefone e endereço completo do cliente. | 
 | **Painel Admin (Seu João)** | Implementado na V6 | Todos os dados dos pedidos e do cardápio (somente com senha). | Acesso sem senha é bloqueado (`HTTP 401`). | 
 
@@ -110,7 +110,7 @@ Em atendimento aos princípios da **segurança**, **prevenção** e **responsabi
 
 * **V6 (implementado):** rotas do admin e da cozinha protegidas por senhas em variáveis de ambiente (`SENHA_ADMIN` e `SENHA_COZINHA` no `.env`), comparadas em tempo constante; limites dessa proteção no ADR-005.
 
-* **V7:** Publicação com conexão criptografada (**HTTPS**) e restrição de origem (**CORS**) apenas para o endereço oficial do front-end.
+* **V7 (implementado):** HTTPS automático do Render; conexão com o banco de produção criptografada e com certificado verificado (`DB_SSL=true`); banco remoto sem TLS é recusado pelo código; cabeçalhos de segurança (CSP, `nosniff`, HSTS); CORS só para `FRONT_ORIGIN`; limite de requisições por IP (429) contra pedidos falsos e tentativas de senha; senhas de produção só no painel do provedor. Passo a passo e checklist em `docs/publicacao.md`.
 
 ## 8. Em caso de incidente
 

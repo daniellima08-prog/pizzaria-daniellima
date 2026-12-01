@@ -1,3 +1,6 @@
+// V7: endereço da API vem do config.js (vazio = mesmo servidor)
+const API = window.API_BASE || '';
+
 // Painel da cozinha (V5): lista os pedidos em aberto e avança o status.
 // Mostra só o necessário: número, hora, tipo e itens (sem telefone nem endereço).
 
@@ -71,7 +74,7 @@ function mostrarPedidos(pedidos) {
 }
 
 async function buscarPedidos() {
-  const resposta = await fetch('/api/pedidos?status=novo,em_preparo,pronto', {
+  const resposta = await fetch(API + '/api/pedidos?status=novo,em_preparo,pronto', {
     headers: cabecalhosDeAcesso()
   });
   if (resposta.status === 401) {
@@ -87,7 +90,7 @@ async function buscarPedidos() {
 async function avancarStatus(id, novoStatus, botao) {
   botao.disabled = true;
   try {
-    const resposta = await fetch('/api/pedidos/' + id + '/status', {
+    const resposta = await fetch(API + '/api/pedidos/' + id + '/status', {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json', ...cabecalhosDeAcesso() },
       body: JSON.stringify({ status: novoStatus })

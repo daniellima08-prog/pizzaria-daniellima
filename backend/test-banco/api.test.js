@@ -3,6 +3,9 @@
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 
+// Os testes fazem muitos pedidos seguidos: limite alto só aqui (o limite tem teste próprio)
+process.env.LIMITE_PEDIDOS_POR_MINUTO = '1000';
+process.env.LIMITE_ADMIN_POR_MINUTO = '1000';
 const app = require('../src/app');
 const { obterPool, fecharPool } = require('../src/db');
 

@@ -1,3 +1,6 @@
+// V7: endereço da API vem do config.js (vazio = mesmo servidor)
+const API = window.API_BASE || '';
+
 // =====================================================
 // CONSTANTES
 // =====================================================
@@ -122,8 +125,8 @@ function gerarLinkWhatsApp(mensagem) {
 
 // Busca o cardápio e a taxa. "await" espera a resposta chegar.
 async function carregarDados() {
-  const respostaSabores = await fetch('/api/sabores');
-  const respostaConfig = await fetch('/api/configuracoes');
+  const respostaSabores = await fetch(API + '/api/sabores');
+  const respostaConfig = await fetch(API + '/api/configuracoes');
 
   if (!respostaSabores.ok || !respostaConfig.ok) {
     throw new Error('Resposta inesperada do servidor.');
@@ -149,7 +152,7 @@ async function enviarPedidoAoServidor(dados, itens) {
     corpo.endereco = dados.endereco;
   }
 
-  const resposta = await fetch('/api/pedidos', {
+  const resposta = await fetch(API + '/api/pedidos', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(corpo)
