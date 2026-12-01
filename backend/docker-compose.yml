@@ -1,0 +1,28 @@
+# Só o banco roda no Docker (V4). O backend continua com "npm run dev".
+# Os valores ${...} vêm do arquivo .env desta mesma pasta (fora do Git).
+services:
+  banco:
+    image: mysql:8.4                  # imagem oficial do MySQL, versão 8.4 (LTS)
+    container_name: pizzaria-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}   # senha do administrador do banco
+      MYSQL_DATABASE: ${MYSQL_DATABASE}             # banco criado na primeira subida
+      MYSQL_USER: ${MYSQL_USER}                     # usuário que o backend vai usar
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}             # senha desse usuário
+    ports:
+      # Publica a porta SÓ no próprio computador (127.0.0.1): a rede não enxerga o banco.
+      - "127.0.0.1:${MYSQL_PORT:-3306}:3306"
+    volumes:
+      # Volume nomeado: os dados ficam fora do container e sobrevivem ao "docker compose down".
+      - dados_mysql:/var/lib/mysql
+    healthcheck:
+      # O Docker pergunta ao MySQL, de tempos em tempos, se ele já está respondendo.
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p$${MYSQL_ROOT_PASSWORD} --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+volumes:
+  dados_mysql:

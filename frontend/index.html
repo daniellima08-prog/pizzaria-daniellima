@@ -19,10 +19,11 @@
       <ul id="carrinho"></ul>
       <p>Subtotal: <strong id="subtotal">R$ 0,00</strong></p>
       <p id="linha-taxa" hidden>Taxa de entrega: <strong id="taxa">R$ 0,00</strong></p>
-      <p>Total: <strong id="total">R$ 0,00</strong></p>
+      <p>Total estimado: <strong id="total">R$ 0,00</strong></p>
+      <p class="aviso">O total final é calculado pela pizzaria ao registrar o pedido.</p>
     </section>
 
-    <!-- V2: dados do cliente e envio pelo WhatsApp -->
+    <!-- Dados do cliente -->
     <section>
       <h2>Finalizar pedido</h2>
 
@@ -58,8 +59,21 @@
 
         <ul id="erros" class="erros" aria-live="polite"></ul>
 
-        <button type="submit">Enviar pedido pelo WhatsApp</button>
+        <!-- LGPD (V4): transparência sobre o uso dos dados, antes do envio -->
+        <p class="aviso-privacidade">
+          Usamos seu nome, telefone e endereço apenas para preparar e entregar este pedido.
+          Após 30 dias, apagamos seu nome, telefone e endereço.
+        </p>
+
+        <button type="submit" id="botao-enviar">Finalizar pedido</button>
       </form>
+    </section>
+
+    <!-- V3: aparece depois que o servidor registra o pedido -->
+    <section id="confirmacao" hidden>
+      <h2>Pedido registrado</h2>
+      <p id="texto-confirmacao"></p>
+      <a id="link-whatsapp" href="#" target="_blank" rel="noopener">Enviar pelo WhatsApp</a>
     </section>
 
     <script src="script.js"></script>
