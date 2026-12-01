@@ -24,3 +24,4 @@
 | 020 | V7 | Preparação para produção: PORT, TLS do banco, cabeçalhos de segurança, CORS, limite de requisições, README, render.yaml e passo a passo (gerado pela IA a meu pedido; a IA pesquisou os planos gratuitos atuais) | Funcionou com ajustes (o MySQL gratuito da Aiven foi encerrado; a IA trocou para TiDB Cloud e registrou no ADR-006) | (preencher) |
 | 021 | V8 | Refatorações SOLID (montarPedido, validarTexto, comTransacao) e documento com antes/depois (gerado pela IA a meu pedido) | Funcionou | (preencher) |
 | 022 | V8 | Evolução: forma de pagamento informativa (migration 003, validação de troco, tela e mensagem) | Funcionou | (preencher) |
+| 023 | V8 | Evolução: horário de funcionamento (migration 004, fuso de Fortaleza, 409 fora do horário, aviso no cardápio, ajuste no admin) | Funcionou | (preencher) |
