@@ -8,8 +8,8 @@ Sistema de pedidos para uma pizzaria: o cliente monta o pedido no cardápio onli
 | Endereço | Para quem |
 | --- | --- |
 | `/` | Cliente: cardápio, carrinho e pedido (link do WhatsApp ao final) |
-| `/cozinha.html` | Cozinha: pedidos em aberto, atualiza sozinho (senha da cozinha) |
-| `/admin.html` | Seu João: sabores, preços, esgotado, taxa e LGPD (senha do admin) |
+| `/cozinha.html` | Cozinha: pedidos em aberto, atualiza sozinho, imprime a via (senha da cozinha) |
+| `/admin.html` | Seu João: sabores, preços, esgotado, taxa, horário de funcionamento e LGPD (senha do admin) |
 
 ## Tecnologias
 HTML, CSS e JavaScript puro no navegador · Node.js + Express · MySQL 8.4 (Docker no computador; serviço compatível com MySQL na produção) · driver `mysql2` · testes com `node:test`.
@@ -78,3 +78,6 @@ O `.env` nunca vai para o Git (está no `.gitignore`); o `.env.example` mostra o
 - Diários de cada versão: `docs/diario/`
 - Registro de prompts: `docs/prompts.md`
 - Pendências conhecidas: `docs/pendencias.md`
+- V8 (evoluções): `docs/v8/` (refatorações SOLID, issues e comparação com o cardápio real)
+- Preparação para a defesa: `docs/defesa-oral.md`
+- Relatório reflexivo: `docs/relatorio-reflexivo.md`
