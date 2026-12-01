@@ -1,13 +1,23 @@
 # Pendências
 
-Itens encontrados na revisão do passo 8 da V3 (ver `docs/prompts.md`, linha 009)
-que foram adiados de propósito. Os itens 1 e 2 da revisão foram corrigidos na V3.
+Itens da revisão do passo 8 da V3 (ver `docs/prompts.md`, linha 009) e o que surgiu na V4.
+
+## Resolvidos na V4
+
+| # | Pendência (V3) | Como foi resolvida |
+| :-: | --- | --- |
+| 3a | Pedidos ficavam só na memória | Pedidos gravados no MySQL (tabelas `pedidos` e `itens_pedido`) |
+| 4 | Sem limite de itens por pedido | Máximo de 20 itens (`MAXIMO_ITENS` em `services/regras.js`) → 400 |
+| 5 | Corpo grande demais devolvia 500 | Tratamento de `entity.too.large` → 413 no `app.js` |
+| 6 | `saborId` como texto devolvia 404 | `saborId` precisa ser inteiro positivo → 400 |
+| 7 | Telefone aceitava números impossíveis | DDD de 11 a 99 sem zero e celular começando com 9 |
+| 8 | `calcularTotal` aceitava `saborId` ou `id` | Só `saborId`; lista de sabores e taxa passadas por parâmetro |
+
+## Ainda pendentes
 
 | # | Pendência | Gravidade | Quando resolver | Motivo |
 | :-: | --- | :-: | :-: | --- |
-| 3 | Pedidos ficam na memória sem limite, e não há limite de requisições por cliente | Média | V4 (memória) e V7 (requisições) | A V4 leva os pedidos para o banco; o limite de requisições só importa quando o sistema estiver na internet. |
-| 4 | Não há limite para a quantidade de itens por pedido | Baixa | V4 | Ajuste simples na validação, junto com a revisão do código na V4. |
-| 5 | Corpo grande demais (acima de 100 KB) devolve 500 em vez de 413 | Baixa | V4 | Só muda o código de erro; o pedido já é recusado. |
-| 6 | `saborId` enviado como texto devolve 404 em vez de 400 | Baixa | V4 | Na V4 os ids passam a vir do banco, bom momento para definir o tipo. |
-| 7 | Telefone aceita números impossíveis (ex.: DDD 00) | Baixa | V4 | Validação extra simples; não afeta o cálculo nem a segurança. |
-| 8 | `calcularTotal` aceita `saborId` ou `id` e repete validações | Baixa | V4 | Limpeza de código; o comportamento atual está correto. |
+| 3b | Não há limite de requisições por cliente | Média | V7 | Só importa com o sistema publicado na internet. |
+| 9 | Conexão com o banco sem TLS | Média | V7 | Hoje o banco só aceita conexões do próprio computador; um banco remoto exige TLS. |
+| 10 | Anonimização depende de alguém rodar `npm run db:anonimizar` toda semana | Média | V6 ou V8 | Automatizar quando houver painel admin ou tarefa agendada (ADR-001). |
+| 11 | Entre ler o cardápio e gravar o pedido, um sabor pode ficar esgotado | Baixa | V6 | Só acontece quando o admin puder mudar a disponibilidade; o pedido aceito nesse intervalo é aceitável. |

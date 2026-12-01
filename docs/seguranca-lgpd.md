@@ -14,7 +14,7 @@ Em observância aos princípios da **finalidade**, **adequação** e **transpar�
 | **Telefone** | `pedidos.telefone` | Contato operacional exclusivo sobre aquele pedido (confirmação pelo WhatsApp, atrasos ou problema na entrega). Formato padronizado: apenas números com prefixo `55`. | Sempre (retirada e entrega) | 
 | **Endereço** | `pedidos.endereco` | Permitir a entrega física da pizza. O campo ficará vazio (`NULL`) no banco quando o pedido for para retirada. | Somente na opção de entrega | 
 
-* **Nota sobre transparência (tarefa da V4):** Para cumprir o princípio da transparência, o formulário de pedido deverá exibir um aviso curto e claro ao cliente antes do envio, informando: *"Usamos seu nome, telefone e endereço apenas para preparar e entregar este pedido. Após 30 dias, apagamos seu nome, telefone e endereço."*
+* **Nota sobre transparência (implementado na V4):** Para cumprir o princípio da transparência, o formulário de pedido exibe um aviso curto e claro ao cliente antes do envio, informando: *"Usamos seu nome, telefone e endereço apenas para preparar e entregar este pedido. Após 30 dias, apagamos seu nome, telefone e endereço."*
 
 ## 2. Base legal
 
@@ -48,7 +48,7 @@ Em conformidade com o término do tratamento após o alcance da finalidade (Arts
 
 * **Como e quem faz a anonimização:** Após os 30 dias, o pedido **não é apagado** por inteiro, para não quebrar a ligação com os itens vendidos (`itens_pedido`) nem perder o histórico financeiro da loja. Em vez disso, aplica-se a **anonimização** (Art. 12 da LGPD): os campos `nome`, `telefone` e `endereco` são limpos/apagados, mantendo apenas sabores, tamanhos, valores e data.
 
-  * **Execução na V4 (manual periódico):** Como a V4 ainda não possui tarefas agendadas, painel administrativo nem controle de status de entrega (todos os pedidos permanecem como `novo` até a V5), o responsável técnico/operador executará semanalmente uma consulta SQL `UPDATE` para anonimizar os pedidos **criados há mais de 30 dias**. A partir da V5, essa referência poderá usar a data de entrega/retirada, e a automação fica prevista para versões futuras (V6/V8).
+  * **Execução na V4 (manual periódico):** Como a V4 ainda não possui tarefas agendadas, painel administrativo nem controle de status de entrega (todos os pedidos permanecem como `novo` até a V5), o responsável técnico/operador executará semanalmente o comando `npm run db:anonimizar` (na pasta `backend`), que roda uma consulta SQL `UPDATE` parametrizada para anonimizar os pedidos **criados há mais de 30 dias** e registra a data em `pedidos.anonimizado_em`. A partir da V5, essa referência poderá usar a data de entrega/retirada, e a automação fica prevista para versões futuras (V6/V8).
 
 * **Impacto direto na modelagem do banco (Passo 3 da V4):** Para que a anonimização funcione sem erro no MySQL, as colunas `nome`, `telefone` e `endereco` na tabela `pedidos` **não podem ter restrição `NOT NULL`** (ou devem aceitar valores anulados/genéricos), permitindo apagar a identificação do cliente sem excluir a linha do pedido.
 
@@ -62,7 +62,7 @@ Aplicando os princípios da **necessidade**, **segurança** e **prevenção** (A
 | ----- | ----- | ----- | ----- | 
 | **Cliente (Front-end)** | Já existe (V2–V3) | Apenas os dados do próprio pedido na tela de confirmação. | Pedidos ou dados de outros clientes. | 
 | **Logs do Servidor** | Já existe (V3) | Número do pedido, código HTTP e valor total. | Nenhum dado pessoal (`nome`, `telefone` ou `endereco` nunca são gravados nos logs). | 
-| **Banco de Dados (MySQL)** | Previsto na V4 (Passos 2–4) | Todas as colunas das tabelas (`pedidos`, `itens_pedido`, etc.). | Acesso bloqueado para a rede externa; acessível apenas pelo backend local via `.env`. | 
+| **Banco de Dados (MySQL)** | Implementado na V4 | Todas as colunas das tabelas (`pedidos`, `itens_pedido`, etc.). | Acesso bloqueado para a rede externa; acessível apenas pelo backend local via `.env`. | 
 | **Painel da Cozinha** | Previsto na V5 | Número do pedido, hora, itens e tipo (entrega ou retirada). | Telefone e endereço completo do cliente. | 
 | **Painel Admin (Seu João)** | Previsto na V6 | Todos os dados dos pedidos e do cardápio (somente com senha). | Acesso sem senha é bloqueado (`HTTP 401`). | 
 
@@ -70,13 +70,13 @@ Aplicando os princípios da **necessidade**, **segurança** e **prevenção** (A
 
 Para garantir os princípios do **livre acesso** e da **transparência** (Art. 6º, IV e VI) e os direitos previstos no **Art. 18 da LGPD** (acesso, correção e eliminação), o sistema adota o seguinte procedimento:
 
-* **Verificação de identidade e atendimento (V4):** Se um cliente pedir para apagar seus dados, o Seu João verifica primeiro se a solicitação partiu **do próprio número de telefone cadastrado** (por exemplo, via mensagem no WhatsApp da pizzaria), evitando que terceiros peçam a exclusão de dados de outra pessoa. Confirmada a titularidade, os pedidos vinculados àquele número são **anonimizados** no banco (limpando nome, telefone e endereço), mantendo apenas os itens e valores para o controle financeiro da loja.
+* **Verificação de identidade e atendimento (V4):** Se um cliente pedir para apagar seus dados, o Seu João verifica primeiro se a solicitação partiu **do próprio número de telefone cadastrado** (por exemplo, via mensagem no WhatsApp da pizzaria), evitando que terceiros peçam a exclusão de dados de outra pessoa. Confirmada a titularidade, os pedidos vinculados àquele número são **anonimizados** no banco (limpando nome, telefone e endereço) com o comando `npm run db:anonimizar -- --telefone "<número>"`, mantendo apenas os itens e valores para o controle financeiro da loja. O comando não mostra o telefone no terminal, só a quantidade de pedidos anonimizados.
 
 * **Evolução prevista (V6):** Criação de um botão no painel administrativo protegido por senha para executar essa anonimização com um clique.
 
-## 7. Medidas de segurança (já existentes e previstas para a V4)
+## 7. Medidas de segurança (V3 e V4)
 
-Em atendimento aos princípios da **segurança**, **prevenção** e **responsabilização** (Art. 6º, VII, VIII e X), a proteção dos dados é dividida entre o que já funciona hoje e o que será construído nos próximos passos da V4:
+Em atendimento aos princípios da **segurança**, **prevenção** e **responsabilização** (Art. 6º, VII, VIII e X), a proteção dos dados é dividida entre o que veio da V3 e o que foi construído na V4:
 
 **Controles já existentes (implementados na V3):**
 
@@ -88,15 +88,21 @@ Em atendimento aos princípios da **segurança**, **prevenção** e **responsabi
 
 * **Isolamento de arquivos e erros:** `express.static` serve apenas a pasta do front-end, e erros internos (`HTTP 500`) retornam mensagens genéricas, sem detalhes técnicos do servidor.
 
-**Controles previstos para a V4 (Passos 2, 3 e 4):**
+**Controles implementados na V4:**
 
-* **Senhas fora do Git:** Credenciais do MySQL guardadas no arquivo `.env` (ignorado pelo `.gitignore`), mantendo no repositório apenas um `.env.example` sem valores reais.
+* **Senhas fora do Git:** Credenciais do MySQL guardadas no arquivo `backend/.env` (ignorado pelo `.gitignore`), mantendo no repositório apenas um `.env.example` sem valores reais.
 
 * **Consultas parametrizadas:** Uso obrigatório de parâmetros (`?` no driver `mysql2`) em todas as consultas SQL, evitando falhas de injeção de SQL (*SQL Injection*).
 
 * **Gravação completa ou nada (Transação SQL):** A gravação nas tabelas `pedidos` e `itens_pedido` será feita dentro de uma mesma transação no MySQL (`START TRANSACTION`, `COMMIT` e `ROLLBACK`), garantindo que nenhum pedido fique salvo pela metade se ocorrer falha no meio do processo.
 
 * **Porta do banco restrita ao computador local:** No `docker-compose.yml`, a porta `3306` do MySQL será publicada apenas em `127.0.0.1` (`127.0.0.1:3306:3306`). Assim, o backend que roda fora do Docker consegue acessar o banco localmente, mas nenhum outro computador da rede externa enxerga a porta.
+
+* **Usuário do banco com privilégio mínimo:** o backend conecta com o usuário `pizzaria_app`, que só tem acesso ao banco `pizzaria`; a senha de administrador (root) não é usada pela aplicação.
+
+* **Regras garantidas pelo próprio banco:** restrições `CHECK` impedem guardar endereço em pedido de retirada e exigem que o total seja a soma do subtotal com a taxa; chaves estrangeiras impedem itens de pedidos ou sabores inexistentes.
+
+* **Conexão local com o MySQL 8:** a busca da chave pública do servidor (exigida pelo método de senha do MySQL 8 em conexões sem TLS) só é permitida quando o banco está no próprio computador (`127.0.0.1`). Para um banco remoto (V7), a conexão deverá usar TLS.
 
 * **Dados fictícios em desenvolvimento:** Uso exclusivo de nomes, telefones e endereços inventados durante os testes e cargas iniciais (`seeds`).
 

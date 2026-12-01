@@ -12,3 +12,10 @@
 | 008 | V3 | Ligar o front ao backend (plano A x B) e usar fetch | Funcionou com ajustes (o teste manual revelou que a confirmação do pedido anterior continuava visível na tela). | Testar o fluxo completo no navegador pega bugs de estado de interface que os testes isolados de backend não enxergam. |
 | 009 | V3 | Revisão de bugs e segurança (passo 8), sem aplicar | Funcionou (foram apontados 8 achados; aceitei os 2 mais críticos e adiei os outros 6). | Revisar sem aplicar dá controle para priorizar o que é crítico agora e registrar o restante sem quebrar o que já funciona. |
 | 010 | V3 | Correção dos itens 1 e 2 da revisão | Funcionou (correções aplicadas com 18 testes automatizados passando). | Aplicar correções pontuais e rodar a suíte completa (18 testes) garante que o ajuste resolveu o problema sem criar regressões. |
+| 011 | V4 | Requisitos e instalação do Docker no Windows 10 (WSL 2, Docker Desktop) | Funcionou | (preencher) |
+| 012 | V4 | Perguntas e caminho de LGPD para o `seguranca-lgpd.md` | Funcionou com ajustes | (preencher) |
+| 013 | V4 | Revisão do `seguranca-lgpd.md` (essenciais e recomendados) | Funcionou | (preencher) |
+| 014 | V4 | ADR-001 de retenção dos dados | Funcionou | (preencher) |
+| 015 | V4 | `docker-compose.yml`, `.env` e `.env.example` | Funcionou com ajustes (o `.env.example` estava ignorado pelo `.gitignore` da V2) | (preencher) |
+| 016 | V4 | Causa do "Access denied" do MySQL | Funcionou (o MySQL só lê as senhas na primeira inicialização; foi preciso `down -v`) | (preencher) |
+| 017 | V4 | Geração do restante da V4 pela IA, a meu pedido, por causa do prazo (tabelas, conexão, transação, testes, anonimização, pendências) | Funcionou com ajustes (a IA corrigiu a conexão do MySQL 8 e um caractere invisível na expressão regular antes de entregar) | (preencher) |
