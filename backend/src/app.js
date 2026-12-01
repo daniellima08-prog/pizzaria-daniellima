@@ -4,6 +4,7 @@ const path = require('path');
 const express = require('express');
 const saboresRouter = require('./routes/sabores');
 const pedidosRouter = require('./routes/pedidos');
+const adminRouter = require('./routes/admin');
 const { obterTaxaEntrega } = require('./data/configuracoesDados');
 const { obterPool } = require('./db');
 
@@ -36,6 +37,7 @@ app.get('/api/configuracoes', async (req, res, next) => {
 
 app.use('/api/sabores', saboresRouter);
 app.use('/api/pedidos', pedidosRouter);
+app.use('/api/admin', adminRouter);
 
 // Tratamento de erros (fica DEPOIS das rotas).
 app.use((err, req, res, next) => {

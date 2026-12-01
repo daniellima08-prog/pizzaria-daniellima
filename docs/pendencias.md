@@ -19,5 +19,7 @@ Itens da revisão do passo 8 da V3 (ver `docs/prompts.md`, linha 009) e o que su
 | :-: | --- | :-: | :-: | --- |
 | 3b | Não há limite de requisições por cliente | Média | V7 | Só importa com o sistema publicado na internet. |
 | 9 | Conexão com o banco sem TLS | Média | V7 | Hoje o banco só aceita conexões do próprio computador; um banco remoto exige TLS. |
-| 10 | Anonimização depende de alguém rodar `npm run db:anonimizar` toda semana | Média | V6 ou V8 | Automatizar quando houver painel admin ou tarefa agendada (ADR-001). |
-| 11 | Entre ler o cardápio e gravar o pedido, um sabor pode ficar esgotado | Baixa | V6 | Só acontece quando o admin puder mudar a disponibilidade; o pedido aceito nesse intervalo é aceitável. |
+| 10 | Anonimização depende de alguém rodar o comando ou clicar no botão do admin toda semana | Média | Futuro | O botão existe desde a V6; falta uma tarefa agendada (ADR-001). |
+| 11 | Entre ler o cardápio e gravar o pedido, um sabor pode ficar esgotado | Baixa | Futuro | Desde a V6 o admin muda a disponibilidade; o intervalo é de milissegundos e o pedido aceito nele é aceitável. |
+| 12 | "Quebre e conserte" da V6 com um colega | — | Com a turma | Depende de outra pessoa sabotar o projeto. |
+| 13 | Senha única do admin e da cozinha (sem usuários individuais) | Média | Futuro | Limites no ADR-005. |

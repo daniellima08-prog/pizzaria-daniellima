@@ -2,6 +2,7 @@
 const { obterPool } = require('../db');
 const { TAMANHOS } = require('../services/regras');
 
+// Só sabores ATIVOS (V6: desativado some do cardápio, mas fica no histórico).
 // Devolve a lista no MESMO formato da V3, para o resto do sistema não mudar:
 // [{ id, nome, disponivel, precos: { P, M, G } }]
 async function listarSabores() {
@@ -9,6 +10,7 @@ async function listarSabores() {
     `SELECT s.id, s.nome, s.disponivel, p.tamanho, p.valor_centavos
        FROM sabores s
        JOIN precos p ON p.sabor_id = s.id
+      WHERE s.ativo = TRUE
       ORDER BY s.id`
   );
 

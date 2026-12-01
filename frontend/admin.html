@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Pizzaria do Seu João</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="painel.css">
+  </head>
+  <body class="painel-admin">
+    <h1>Admin da Pizzaria</h1>
+
+    <!-- Login: a senha fica só na memória desta aba (some ao recarregar) -->
+    <form id="form-login">
+      <label for="senha">Senha do admin</label><br>
+      <input type="password" id="senha" autocomplete="current-password" maxlength="200">
+      <button type="submit">Entrar</button>
+    </form>
+
+    <p id="mensagem" class="erros" aria-live="polite"></p>
+
+    <div id="area-admin" hidden>
+      <p><button type="button" id="botao-sair">Sair</button></p>
+
+      <section>
+        <h2>Sabores</h2>
+        <p class="painel-info">Preços em reais. "Esgotar" vale na hora para novos pedidos.
+          "Desativar" tira do cardápio sem apagar o histórico.</p>
+        <table>
+          <thead>
+            <tr><th>Nome</th><th>P (R$)</th><th>M (R$)</th><th>G (R$)</th><th>Situação</th><th>Ações</th></tr>
+          </thead>
+          <tbody id="tabela-sabores"></tbody>
+        </table>
+      </section>
+
+      <section>
+        <h2>Novo sabor</h2>
+        <form id="form-novo-sabor">
+          <input type="text" id="novo-nome" placeholder="Nome" maxlength="60">
+          <input type="text" inputmode="decimal" id="novo-P" placeholder="P (R$)" maxlength="10">
+          <input type="text" inputmode="decimal" id="novo-M" placeholder="M (R$)" maxlength="10">
+          <input type="text" inputmode="decimal" id="novo-G" placeholder="G (R$)" maxlength="10">
+          <button type="submit">Cadastrar</button>
+        </form>
+      </section>
+
+      <section>
+        <h2>Taxa de entrega</h2>
+        <form id="form-taxa">
+          <input type="text" inputmode="decimal" id="taxa" maxlength="10"> R$
+          <button type="submit">Salvar taxa</button>
+        </form>
+      </section>
+
+      <section>
+        <h2>Privacidade (LGPD)</h2>
+        <form id="form-anonimizar">
+          <label for="telefone-titular">Pedido de eliminação: telefone do titular</label><br>
+          <input type="tel" id="telefone-titular" maxlength="20" placeholder="(85) 99999-9999">
+          <button type="submit">Anonimizar pedidos deste telefone</button>
+        </form>
+        <p class="painel-info">Confirme antes que o pedido veio do próprio número (docs/seguranca-lgpd.md).</p>
+        <p><button type="button" id="botao-anonimizar-antigos">Anonimizar pedidos com mais de 30 dias</button></p>
+      </section>
+    </div>
+
+    <script src="admin.js"></script>
+  </body>
+</html>

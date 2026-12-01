@@ -15,6 +15,11 @@ const {
   proximoStatus,
   validarTransicao
 } = require('../services/statusPedido');
+const { exigirSenha } = require('../middlewares/autenticacao');
+
+// V6: as rotas da cozinha exigem a senha SENHA_COZINHA (.env).
+// O POST de pedidos continua aberto: é o cliente fazendo o pedido.
+const somenteCozinha = exigirSenha('SENHA_COZINHA');
 
 const router = express.Router();
 
@@ -75,7 +80,7 @@ router.post('/', async (req, res, next) => {
 
 // GET /api/pedidos?status=novo,em_preparo   (V5: painel da cozinha)
 // Sem dados pessoais: só número, hora, tipo, status e itens.
-router.get('/', async (req, res, next) => {
+router.get('/', somenteCozinha, async (req, res, next) => {
   try {
     let listaStatus = STATUS_EM_ABERTO;
     if (req.query.status !== undefined) {
@@ -101,7 +106,7 @@ router.get('/', async (req, res, next) => {
 });
 
 // PATCH /api/pedidos/:id/status   corpo: { "status": "em_preparo" }   (V5)
-router.patch('/:id/status', async (req, res, next) => {
+router.patch('/:id/status', somenteCozinha, async (req, res, next) => {
   try {
     const id = Number(req.params.id);
     if (!Number.isInteger(id) || id < 1) {

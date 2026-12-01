@@ -125,4 +125,4 @@ function validarPedido(corpo, listaSabores) {
   return null;
 }
 
-module.exports = { validarPedido, normalizarTelefone };
+module.exports = { validarPedido, normalizarTelefone, CARACTERES_DE_CONTROLE };

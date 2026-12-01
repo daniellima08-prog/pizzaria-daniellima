@@ -63,8 +63,8 @@ Aplicando os princípios da **necessidade**, **segurança** e **prevenção** (A
 | **Cliente (Front-end)** | Já existe (V2–V3) | Apenas os dados do próprio pedido na tela de confirmação. | Pedidos ou dados de outros clientes. | 
 | **Logs do Servidor** | Já existe (V3) | Número do pedido, código HTTP e valor total. | Nenhum dado pessoal (`nome`, `telefone` ou `endereco` nunca são gravados nos logs). | 
 | **Banco de Dados (MySQL)** | Implementado na V4 | Todas as colunas das tabelas (`pedidos`, `itens_pedido`, etc.). | Acesso bloqueado para a rede externa; acessível apenas pelo backend local via `.env`. | 
-| **Painel da Cozinha** | Previsto na V5 | Número do pedido, hora, itens e tipo (entrega ou retirada). | Telefone e endereço completo do cliente. | 
-| **Painel Admin (Seu João)** | Previsto na V6 | Todos os dados dos pedidos e do cardápio (somente com senha). | Acesso sem senha é bloqueado (`HTTP 401`). | 
+| **Painel da Cozinha** | Implementado na V5 (com senha na V6) | Número do pedido, hora, itens e tipo (entrega ou retirada). | Telefone e endereço completo do cliente. | 
+| **Painel Admin (Seu João)** | Implementado na V6 | Todos os dados dos pedidos e do cardápio (somente com senha). | Acesso sem senha é bloqueado (`HTTP 401`). | 
 
 ## 6. Direitos do titular (pedido de eliminação)
 
@@ -72,7 +72,7 @@ Para garantir os princípios do **livre acesso** e da **transparência** (Art. 6
 
 * **Verificação de identidade e atendimento (V4):** Se um cliente pedir para apagar seus dados, o Seu João verifica primeiro se a solicitação partiu **do próprio número de telefone cadastrado** (por exemplo, via mensagem no WhatsApp da pizzaria), evitando que terceiros peçam a exclusão de dados de outra pessoa. Confirmada a titularidade, os pedidos vinculados àquele número são **anonimizados** no banco (limpando nome, telefone e endereço) com o comando `npm run db:anonimizar -- --telefone "<número>"`, mantendo apenas os itens e valores para o controle financeiro da loja. O comando não mostra o telefone no terminal, só a quantidade de pedidos anonimizados.
 
-* **Evolução prevista (V6):** Criação de um botão no painel administrativo protegido por senha para executar essa anonimização com um clique.
+* **Implementado na V6:** o painel admin (protegido por senha) tem um campo para anonimizar os pedidos de um telefone e um botão para anonimizar os pedidos com mais de 30 dias, além do comando `npm run db:anonimizar`.
 
 ## 7. Medidas de segurança (V3 e V4)
 
@@ -108,7 +108,7 @@ Em atendimento aos princípios da **segurança**, **prevenção** e **responsabi
 
 **Controles previstos para versões futuras:**
 
-* **V6:** Proteção das rotas de administração com senha configurada via variável de ambiente.
+* **V6 (implementado):** rotas do admin e da cozinha protegidas por senhas em variáveis de ambiente (`SENHA_ADMIN` e `SENHA_COZINHA` no `.env`), comparadas em tempo constante; limites dessa proteção no ADR-005.
 
 * **V7:** Publicação com conexão criptografada (**HTTPS**) e restrição de origem (**CORS**) apenas para o endereço oficial do front-end.
 

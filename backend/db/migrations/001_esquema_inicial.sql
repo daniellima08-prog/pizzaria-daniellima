@@ -1,5 +1,4 @@
--- Esquema do banco da Pizzaria do Seu João (V4).
--- Pode ser executado mais de uma vez: só cria o que ainda não existe.
+-- Migration 001: esquema inicial (V4). Antes ficava em db/schema.sql.
 -- Valores em dinheiro sempre em CENTAVOS (inteiros).
 
 -- Sabores do cardápio

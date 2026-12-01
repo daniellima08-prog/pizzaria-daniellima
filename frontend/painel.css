@@ -42,7 +42,7 @@
   text-align: left;
 }
 
-.painel-admin input[type="number"] {
+.painel-admin input[inputmode="decimal"] {
   width: 90px;
 }
 
