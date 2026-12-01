@@ -5,7 +5,8 @@ const express = require('express');
 const saboresRouter = require('./routes/sabores');
 const pedidosRouter = require('./routes/pedidos');
 const adminRouter = require('./routes/admin');
-const { obterTaxaEntrega } = require('./data/configuracoesDados');
+const { obterTaxaEntrega, obterHorario } = require('./data/configuracoesDados');
+const { estaAberta, minutosNoFuso, minutosParaTexto } = require('./services/horario');
 const { obterPool } = require('./db');
 const { cabecalhosDeSeguranca, cors } = require('./middlewares/seguranca');
 const { criarLimite } = require('./middlewares/limiteRequisicoes');
@@ -54,6 +55,20 @@ app.get('/api/saude', async (req, res) => {
 app.get('/api/configuracoes', async (req, res, next) => {
   try {
     res.json({ taxaEntrega: await obterTaxaEntrega() });
+  } catch (erro) {
+    next(erro);
+  }
+});
+
+// V8: a loja está aberta agora? (o front mostra o aviso e desliga o botão)
+app.get('/api/status-loja', async (req, res, next) => {
+  try {
+    const horario = await obterHorario();
+    res.json({
+      aberta: estaAberta(minutosNoFuso(new Date()), horario.abertura, horario.fechamento),
+      abertura: minutosParaTexto(horario.abertura),
+      fechamento: minutosParaTexto(horario.fechamento)
+    });
   } catch (erro) {
     next(erro);
   }

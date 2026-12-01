@@ -81,7 +81,21 @@ async function atualizarTaxaEntrega(valor) {
   );
 }
 
+// V8: horário de funcionamento (minutos desde 00:00)
+async function atualizarHorario(abertura, fechamento) {
+  await comTransacao(async (conexao) => {
+    for (const [chave, valor] of [['horario_abertura', abertura], ['horario_fechamento', fechamento]]) {
+      await conexao.execute(
+        `INSERT INTO configuracoes (chave, valor) VALUES (?, ?)
+         ON DUPLICATE KEY UPDATE valor = ?`,
+        [chave, valor, valor]
+      );
+    }
+  });
+}
+
 module.exports = {
+  atualizarHorario,
   listarTodosSabores,
   saborExiste,
   criarSabor,
