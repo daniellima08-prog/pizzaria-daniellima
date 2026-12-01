@@ -9,6 +9,7 @@ desktop.ini
 # Segredos e variáveis de ambiente (nunca vão para o GitHub)
 .env
 .env.*
+!.env.example
 
 # Dependências e logs (para versões futuras)
 node_modules/
