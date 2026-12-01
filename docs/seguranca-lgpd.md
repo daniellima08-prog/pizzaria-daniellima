@@ -28,6 +28,8 @@ O tratamento dos dados pessoais listados se apoia na **execução de contrato ou
 
 Aplicando os princípios da **necessidade** (Art. 6º, III) e da **não discriminação** (Art. 6º, IX), o sistema limita a coleta ao mínimo indispensável desde a tela do formulário até o banco de dados, **não coletando**:
 
+* Dados de cartão ou de conta bancária (a forma de pagamento da V8 é só informativa: Pix, dinheiro ou cartão na entrega);
+
 * CPF ou RG;
 
 * E-mail;

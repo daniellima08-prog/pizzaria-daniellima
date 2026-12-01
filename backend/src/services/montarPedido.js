@@ -3,10 +3,11 @@
 // Supõe que o corpo JÁ foi aprovado pelo validarPedido.
 const { calcularTotal } = require('./calcularTotal');
 const { normalizarTelefone } = require('./validarPedido');
+const { FORMAS_PAGAMENTO } = require('./regras');
 
 function montarPedido(corpo, listaSabores, taxaEntrega) {
   // Só estes campos são lidos: "total", "precoUnitario" etc. enviados pelo cliente são ignorados
-  const { nome, telefone, tipo, endereco, itens } = corpo;
+  const { nome, telefone, tipo, endereco, itens, formaPagamento, trocoPara } = corpo;
 
   // Nome e preço vêm do BANCO (preço congelado no pedido)
   const itensDoPedido = itens.map((item) => {
@@ -31,8 +32,19 @@ function montarPedido(corpo, listaSabores, taxaEntrega) {
     itens: itensDoPedido,
     subtotal,
     taxa,
-    total
+    total,
+    formaPagamento,
+    // Troco só em dinheiro (V8); nas outras formas não é guardado (necessidade)
+    trocoPara: FORMAS_PAGAMENTO[formaPagamento].aceitaTroco && Number.isInteger(trocoPara) ? trocoPara : null
   };
 }
 
-module.exports = { montarPedido };
+// O troco precisa ser para um valor >= total (só dá para saber depois de calcular o total)
+function problemaNoTroco(pedido) {
+  if (pedido.trocoPara !== null && pedido.trocoPara < pedido.total) {
+    return { status: 400, erro: 'O troco deve ser para um valor maior ou igual ao total do pedido.' };
+  }
+  return null;
+}
+
+module.exports = { montarPedido, problemaNoTroco };

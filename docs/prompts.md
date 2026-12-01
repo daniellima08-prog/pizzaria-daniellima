@@ -22,3 +22,5 @@
 | 018 | V5 | Painel da cozinha: regra de transição, rotas GET/PATCH, polling e testes (gerado pela IA a meu pedido, por causa do prazo) | Funcionou | (preencher) |
 | 019 | V6 | Admin: migrations, CRUD de sabores, taxa, senha do admin e da cozinha, anonimização pelo admin e testes (gerado pela IA a meu pedido, por causa do prazo) | Funcionou com ajustes (a IA trocou o campo de preço para aceitar vírgula e corrigiu de novo um caractere invisível antes de entregar) | (preencher) |
 | 020 | V7 | Preparação para produção: PORT, TLS do banco, cabeçalhos de segurança, CORS, limite de requisições, README, render.yaml e passo a passo (gerado pela IA a meu pedido; a IA pesquisou os planos gratuitos atuais) | Funcionou com ajustes (o MySQL gratuito da Aiven foi encerrado; a IA trocou para TiDB Cloud e registrou no ADR-006) | (preencher) |
+| 021 | V8 | Refatorações SOLID (montarPedido, validarTexto, comTransacao) e documento com antes/depois (gerado pela IA a meu pedido) | Funcionou | (preencher) |
+| 022 | V8 | Evolução: forma de pagamento informativa (migration 003, validação de troco, tela e mensagem) | Funcionou | (preencher) |

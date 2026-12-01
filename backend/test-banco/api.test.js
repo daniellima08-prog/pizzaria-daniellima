@@ -48,6 +48,7 @@ const maria = {
   telefone: '(85) 98888-1111',
   tipo: 'entrega',
   endereco: 'Rua das Flores, 120',
+  formaPagamento: 'pix',
   itens: [{ saborId: 1, tamanho: 'G', quantidade: 1 }]
 };
 
@@ -79,7 +80,7 @@ test('Maria (entrega): 201 e R$ 55,00, gravado no banco com preço congelado', a
 
 test('Carlos (retirada): 201, R$ 35,00 e endereço NULL no banco', async () => {
   const { status, conteudo } = await enviarPedido({
-    nome: 'Carlos', telefone: '85 3222-1111', tipo: 'retirada', endereco: 'Rua que não deve ser guardada',
+    nome: 'Carlos', telefone: '85 3222-1111', tipo: 'retirada', endereco: 'Rua que não deve ser guardada', formaPagamento: 'cartao',
     itens: [{ saborId: 2, tamanho: 'M', quantidade: 1 }]
   });
   assert.equal(status, 201);
@@ -119,4 +120,19 @@ test('JSON quebrado: 400 / corpo grande demais: 413 (pendência 5)', async () =>
   assert.equal((await enviarPedido('{"nome": "Ana",')).status, 400);
   const enorme = JSON.stringify({ ...maria, endereco: 'x'.repeat(200 * 1024) });
   assert.equal((await enviarPedido(enorme)).status, 413);
+});
+
+test('V8: dinheiro com troco é gravado; troco menor que o total: 400', async () => {
+  const { status, conteudo } = await enviarPedido({ ...maria, formaPagamento: 'dinheiro', trocoPara: 10000 });
+  assert.equal(status, 201);
+  const [[pedido]] = await obterPool().execute(
+    'SELECT forma_pagamento, troco_para_centavos FROM pedidos WHERE id = ?', [conteudo.id]
+  );
+  assert.equal(pedido.forma_pagamento, 'dinheiro');
+  assert.equal(pedido.troco_para_centavos, 10000);
+  assert.equal((await enviarPedido({ ...maria, formaPagamento: 'dinheiro', trocoPara: 1000 })).status, 400);
+});
+
+test('V8: sem forma de pagamento: 400', async () => {
+  assert.equal((await enviarPedido({ ...maria, formaPagamento: undefined })).status, 400);
 });

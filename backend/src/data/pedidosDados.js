@@ -8,10 +8,12 @@ async function criarPedido(pedido) {
     // 1º INSERT: o pedido
     const [resultado] = await conexao.execute(
       `INSERT INTO pedidos
-         (nome, telefone, tipo, endereco, subtotal_centavos, taxa_centavos, total_centavos)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+         (nome, telefone, tipo, endereco, subtotal_centavos, taxa_centavos, total_centavos,
+          forma_pagamento, troco_para_centavos)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [pedido.nome, pedido.telefone, pedido.tipo, pedido.endereco,
-       pedido.subtotal, pedido.taxa, pedido.total]
+       pedido.subtotal, pedido.taxa, pedido.total,
+       pedido.formaPagamento ?? null, pedido.trocoPara ?? null]
     );
     const pedidoId = resultado.insertId;
 

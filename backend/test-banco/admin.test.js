@@ -61,7 +61,7 @@ async function pedir(saborId) {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      nome: 'Teste Admin', telefone: '85988880000', tipo: 'retirada',
+      nome: 'Teste Admin', telefone: '85988880000', tipo: 'retirada', formaPagamento: 'pix',
       itens: [{ saborId, tamanho: 'G', quantidade: 1 }]
     })
   });

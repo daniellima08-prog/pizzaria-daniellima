@@ -1,5 +1,12 @@
 // Validação do pedido no servidor. Função pura: recebe a lista de sabores por parâmetro.
-const { TAMANHOS, QUANTIDADE_MAXIMA, MAXIMO_ITENS, TAMANHO_MAXIMO } = require('./regras');
+const {
+  TAMANHOS,
+  QUANTIDADE_MAXIMA,
+  MAXIMO_ITENS,
+  TAMANHO_MAXIMO,
+  FORMAS_PAGAMENTO,
+  TROCO_MAXIMO
+} = require('./regras');
 const { textoPreenchido, problemaNoTexto } = require('./validarTexto');
 
 // Deixa só dígitos e garante o prefixo 55 (mesma regra da V2)
@@ -34,7 +41,7 @@ function validarPedido(corpo, listaSabores) {
     return { status: 400, erro: 'Corpo da requisição inválido.' };
   }
 
-  const { nome, telefone, tipo, endereco, itens } = corpo;
+  const { nome, telefone, tipo, endereco, itens, formaPagamento, trocoPara } = corpo;
 
   // 400: dados do cliente
   if (!textoPreenchido(nome)) {
@@ -66,6 +73,17 @@ function validarPedido(corpo, listaSabores) {
     const problemaEndereco = problemaNoTexto(endereco, 'O endereço', TAMANHO_MAXIMO.endereco);
     if (problemaEndereco) {
       return { status: 400, erro: problemaEndereco };
+    }
+  }
+
+  // 400: forma de pagamento (V8). Só informativa: nada de dados de cartão.
+  if (!Object.hasOwn(FORMAS_PAGAMENTO, formaPagamento)) {
+    return { status: 400, erro: `Escolha a forma de pagamento: ${Object.keys(FORMAS_PAGAMENTO).join(', ')}.` };
+  }
+  // Troco só faz sentido em dinheiro; nas outras formas é ignorado
+  if (FORMAS_PAGAMENTO[formaPagamento].aceitaTroco && trocoPara !== undefined && trocoPara !== null) {
+    if (!Number.isInteger(trocoPara) || trocoPara < 1 || trocoPara > TROCO_MAXIMO) {
+      return { status: 400, erro: 'O troco deve ser um valor em centavos entre 1 e 100000 (R$ 1.000,00).' };
     }
   }
 
