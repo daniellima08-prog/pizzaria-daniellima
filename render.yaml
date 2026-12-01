@@ -1,0 +1,31 @@
+# Blueprint do Render (V7): descreve o serviço para o Render criar sozinho.
+# Confira os campos em https://render.com/docs/blueprint-spec antes de usar.
+# Senhas e dados do banco NÃO ficam aqui: "sync: false" faz o Render pedir no painel.
+services:
+  - type: web
+    name: pizzaria-seu-joao
+    runtime: node
+    plan: free
+    buildCommand: cd backend && npm ci
+    # Aplica as migrations (e o cardápio inicial) antes de ligar o servidor
+    startCommand: cd backend && npm run db:criar && npm start
+    healthCheckPath: /api/saude
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DB_SSL
+        value: "true"
+      - key: DB_HOST
+        sync: false
+      - key: MYSQL_PORT
+        sync: false
+      - key: MYSQL_USER
+        sync: false
+      - key: MYSQL_PASSWORD
+        sync: false
+      - key: MYSQL_DATABASE
+        sync: false
+      - key: SENHA_ADMIN
+        sync: false
+      - key: SENHA_COZINHA
+        sync: false
