@@ -17,9 +17,9 @@ Itens da revisão do passo 8 da V3 (ver `docs/prompts.md`, linha 009) e o que su
 
 | # | Pendência | Gravidade | Quando resolver | Motivo |
 | :-: | --- | :-: | :-: | --- |
-| 3b | Não há limite de requisições por cliente | Média | V7 | Só importa com o sistema publicado na internet. |
-| 9 | Conexão com o banco sem TLS | Média | V7 | Hoje o banco só aceita conexões do próprio computador; um banco remoto exige TLS. |
 | 10 | Anonimização depende de alguém rodar o comando ou clicar no botão do admin toda semana | Média | Futuro | O botão existe desde a V6; falta uma tarefa agendada (ADR-001). |
 | 11 | Entre ler o cardápio e gravar o pedido, um sabor pode ficar esgotado | Baixa | Futuro | Desde a V6 o admin muda a disponibilidade; o intervalo é de milissegundos e o pedido aceito nele é aceitável. |
 | 12 | "Quebre e conserte" da V6 com um colega | — | Com a turma | Depende de outra pessoa sabotar o projeto. |
 | 13 | Senha única do admin e da cozinha (sem usuários individuais) | Média | Futuro | Limites no ADR-005. |
+| 14 | Limite de requisições fica na memória (zera ao reiniciar; não vale entre várias instâncias) | Baixa | Futuro | Suficiente para um servidor só; com várias instâncias, usar um armazenamento compartilhado. |
+| 15 | Cold start do plano gratuito do Render | Baixa | Futuro | Plano pago ou aceitar a espera (docs/publicacao.md). |
