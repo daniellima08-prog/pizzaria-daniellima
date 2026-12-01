@@ -1,9 +1,6 @@
 // Validação do pedido no servidor. Função pura: recebe a lista de sabores por parâmetro.
 const { TAMANHOS, QUANTIDADE_MAXIMA, MAXIMO_ITENS, TAMANHO_MAXIMO } = require('./regras');
-
-// Caracteres de controle (quebra de linha, tab etc.): não fazem sentido em nome,
-// telefone ou endereço e permitiriam linhas falsas na mensagem do WhatsApp (revisão da V3).
-const CARACTERES_DE_CONTROLE = /[\u0000-\u001F\u007F\u0085\u2028\u2029]/;
+const { textoPreenchido, problemaNoTexto } = require('./validarTexto');
 
 // Deixa só dígitos e garante o prefixo 55 (mesma regra da V2)
 function normalizarTelefone(texto) {
@@ -28,23 +25,6 @@ function telefoneValido(telefoneNormalizado) {
     return false;
   }
   return true;
-}
-
-// true se for um texto com algo além de espaços
-function textoPreenchido(valor) {
-  return typeof valor === 'string' && valor.trim() !== '';
-}
-
-// Devolve a mensagem de erro se o texto for longo demais ou tiver
-// caracteres de controle; devolve null se estiver tudo certo.
-function problemaNoTexto(valor, rotulo, maximo) {
-  if (valor.trim().length > maximo) {
-    return `${rotulo} deve ter no máximo ${maximo} caracteres.`;
-  }
-  if (CARACTERES_DE_CONTROLE.test(valor)) {
-    return `${rotulo} não pode ter quebras de linha nem caracteres de controle.`;
-  }
-  return null;
 }
 
 // Devolve null se o pedido for válido,
@@ -125,4 +105,4 @@ function validarPedido(corpo, listaSabores) {
   return null;
 }
 
-module.exports = { validarPedido, normalizarTelefone, CARACTERES_DE_CONTROLE };
+module.exports = { validarPedido, normalizarTelefone };

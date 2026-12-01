@@ -1,6 +1,6 @@
 // Validação do cadastro de sabores e da taxa (V6, admin). Funções puras.
 const { TAMANHOS } = require('./regras');
-const { CARACTERES_DE_CONTROLE } = require('./validarPedido');
+const { textoPreenchido, problemaNoTexto } = require('./validarTexto');
 
 const PRECO_MAXIMO = 100000;  // R$ 1.000,00 em centavos: evita erro de digitação
 const TAXA_MAXIMA = 10000;    // R$ 100,00 em centavos
@@ -12,14 +12,12 @@ function validarSabor(corpo) {
   }
   const { nome, precos } = corpo;
 
-  if (typeof nome !== 'string' || nome.trim() === '') {
+  if (!textoPreenchido(nome)) {
     return { status: 400, erro: 'Informe o nome do sabor.' };
   }
-  if (nome.trim().length > 60) {
-    return { status: 400, erro: 'O nome do sabor deve ter no máximo 60 caracteres.' };
-  }
-  if (CARACTERES_DE_CONTROLE.test(nome)) {
-    return { status: 400, erro: 'O nome não pode ter quebras de linha nem caracteres de controle.' };
+  const problemaNome = problemaNoTexto(nome, 'O nome do sabor', 60);
+  if (problemaNome) {
+    return { status: 400, erro: problemaNome };
   }
 
   // Regra da V6: todo sabor tem os três preços, inteiros e não negativos, em centavos

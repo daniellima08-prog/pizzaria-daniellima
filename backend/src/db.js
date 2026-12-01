@@ -26,4 +26,22 @@ async function fecharPool() {
   }
 }
 
-module.exports = { obterPool, fecharPool };
+// Executa "trabalho" dentro de uma transação (V8, refatoração SRP/DRY).
+// Quem chama só diz O QUE gravar; aqui fica COMO garantir "tudo ou nada":
+// START TRANSACTION -> trabalho -> COMMIT; se der erro -> ROLLBACK; sempre devolve a conexão.
+async function comTransacao(trabalho) {
+  const conexao = await obterPool().getConnection();
+  try {
+    await conexao.beginTransaction();
+    const resultado = await trabalho(conexao);
+    await conexao.commit();
+    return resultado;
+  } catch (erro) {
+    await conexao.rollback();
+    throw erro;
+  } finally {
+    conexao.release();
+  }
+}
+
+module.exports = { obterPool, fecharPool, comTransacao };
