@@ -60,6 +60,7 @@ const pedidoValido = {
   telefone: '(85) 98888-1111',
   tipo: 'entrega',
   endereco: 'Rua das Flores, 120',
+  formaPagamento: 'pix',
   itens: [{ saborId: 1, tamanho: 'G', quantidade: 1 }]
 };
 
@@ -138,4 +139,23 @@ test('celular de 9 dígitos que não começa com 9 devolve 400 (pendência 7)', 
 
 test('telefone fixo de 8 dígitos é aceito', () => {
   assert.equal(validar({ telefone: '(85) 3222-1111' }), null);
+});
+
+// ---------- V8: forma de pagamento ----------
+
+test('sem forma de pagamento devolve 400', () => {
+  assert.equal(validar({ formaPagamento: undefined }).status, 400);
+});
+
+test('forma de pagamento inexistente devolve 400', () => {
+  assert.equal(validar({ formaPagamento: 'boleto' }).status, 400);
+});
+
+test('dinheiro com troco inválido devolve 400; troco válido passa', () => {
+  assert.equal(validar({ formaPagamento: 'dinheiro', trocoPara: -5 }).status, 400);
+  assert.equal(validar({ formaPagamento: 'dinheiro', trocoPara: 10000 }), null);
+});
+
+test('troco em pix é ignorado na validação (não gera erro)', () => {
+  assert.equal(validar({ formaPagamento: 'pix', trocoPara: 'qualquer' }), null);
 });

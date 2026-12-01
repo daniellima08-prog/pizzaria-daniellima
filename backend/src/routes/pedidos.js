@@ -1,6 +1,6 @@
 const express = require('express');
 const { validarPedido } = require('../services/validarPedido');
-const { montarPedido } = require('../services/montarPedido');
+const { montarPedido, problemaNoTroco } = require('../services/montarPedido');
 const { listarSabores } = require('../data/saboresDados');
 const { obterTaxaEntrega } = require('../data/configuracoesDados');
 const {
@@ -35,6 +35,10 @@ router.post('/', async (req, res, next) => {
 
     // 2. Montar o pedido (itens com preço do banco + total recalculado): services/montarPedido.js
     const pedido = montarPedido(req.body, listaSabores, await obterTaxaEntrega());
+    const problemaTroco = problemaNoTroco(pedido);
+    if (problemaTroco) {
+      return res.status(problemaTroco.status).json({ erro: problemaTroco.erro });
+    }
 
     // 3. Gravar pedido + itens numa transação
     const { id, criadoEm } = await criarPedido(pedido);

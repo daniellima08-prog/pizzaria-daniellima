@@ -11,6 +11,13 @@ const NUMERO_PIZZARIA = '85900000000';
 
 const TAMANHOS = ['P', 'M', 'G'];
 
+// V8: rótulos das formas de pagamento (a regra de quais existem fica no servidor)
+const ROTULOS_PAGAMENTO = {
+  pix: 'Pix',
+  dinheiro: 'Dinheiro',
+  cartao: 'Cartão (na entrega ou retirada)'
+};
+
 // =====================================================
 // DADOS QUE VÊM DO SERVIDOR (V3)
 // =====================================================
@@ -49,6 +56,15 @@ function calcularTotal(itens, tipo) {
   return calcularSubtotal(itens) + calcularTaxa(tipo);
 }
 
+// "100,00" -> 10000. Vazio -> null. Inválido -> NaN (vira erro na validação).
+function reaisParaCentavos(texto) {
+  if (String(texto).trim() === '') {
+    return null;
+  }
+  const numero = Number(String(texto).replace(',', '.'));
+  return Number.isFinite(numero) ? Math.round(numero * 100) : NaN;
+}
+
 // Deixa só dígitos e garante o prefixo 55.
 function normalizarTelefone(texto) {
   const digitos = String(texto).replace(/\D/g, '');
@@ -81,6 +97,12 @@ function validarPedido(dados, itens) {
   if (dados.tipo === 'entrega' && dados.endereco.trim() === '') {
     erros.push('Para entrega, informe o endereço.');
   }
+  if (!dados.formaPagamento) {
+    erros.push('Escolha a forma de pagamento.');
+  }
+  if (dados.formaPagamento === 'dinheiro' && Number.isNaN(dados.trocoPara)) {
+    erros.push('Valor do troco inválido. Use, por exemplo, 100,00.');
+  }
 
   return erros;
 }
@@ -111,6 +133,8 @@ function montarMensagem(pedido) {
     linhas.push('Tipo: Retirada no balcão');
   }
 
+  linhas.push('Pagamento: ' + (ROTULOS_PAGAMENTO[pedido.formaPagamento] || '-') +
+    (pedido.trocoPara ? ' (troco para ' + formatarReais(pedido.trocoPara) + ')' : ''));
   linhas.push('*Total: ' + formatarReais(pedido.total) + '*');
   return linhas.join('\n');
 }
@@ -150,6 +174,11 @@ async function enviarPedidoAoServidor(dados, itens) {
   // Endereço só vai na entrega (princípio da necessidade).
   if (dados.tipo === 'entrega') {
     corpo.endereco = dados.endereco;
+  }
+  // V8: forma de pagamento; troco só em dinheiro
+  corpo.formaPagamento = dados.formaPagamento;
+  if (dados.formaPagamento === 'dinheiro' && dados.trocoPara !== null) {
+    corpo.trocoPara = dados.trocoPara;
   }
 
   const resposta = await fetch(API + '/api/pedidos', {
@@ -295,6 +324,16 @@ function mostrarTotal() {
   document.getElementById('total').textContent = formatarReais(calcularTotal(carrinho, tipo));
 }
 
+function pagamentoSelecionado() {
+  const marcado = document.querySelector('input[name="pagamento"]:checked');
+  return marcado ? marcado.value : '';
+}
+
+// V8: o campo de troco só aparece para dinheiro
+function atualizarPagamento() {
+  document.getElementById('bloco-troco').hidden = (pagamentoSelecionado() !== 'dinheiro');
+}
+
 function atualizarTipo() {
   document.getElementById('bloco-endereco').hidden = (tipoSelecionado() !== 'entrega');
   mostrarTotal();
@@ -305,7 +344,9 @@ function lerFormulario() {
     nome: document.getElementById('nome').value,
     telefone: document.getElementById('telefone').value,
     tipo: tipoSelecionado(),
-    endereco: document.getElementById('endereco').value
+    endereco: document.getElementById('endereco').value,
+    formaPagamento: pagamentoSelecionado(),
+    trocoPara: reaisParaCentavos(document.getElementById('troco').value)
   };
 }
 
@@ -355,6 +396,7 @@ async function enviarPedido(evento) {
     carrinho.length = 0;
     document.getElementById('form-pedido').reset();
     atualizarTipo();
+    atualizarPagamento();
     mostrarCarrinho();
   } catch (erro) {
     // fetch falha assim quando o servidor está desligado ou a rede caiu.
@@ -375,6 +417,9 @@ async function iniciar() {
     radio.addEventListener('change', atualizarTipo);
   }
   document.getElementById('form-pedido').addEventListener('submit', enviarPedido);
+  for (const radio of document.querySelectorAll('input[name="pagamento"]')) {
+    radio.addEventListener('change', atualizarPagamento);
+  }
 
   mostrarCarrinho();
   atualizarTipo();

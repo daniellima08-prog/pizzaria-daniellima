@@ -57,6 +57,20 @@
                  autocomplete="street-address">
         </p>
 
+        <!-- V8: forma de pagamento (só informativa: paga-se na entrega ou retirada) -->
+        <fieldset>
+          <legend>Forma de pagamento</legend>
+          <label><input type="radio" name="pagamento" value="pix"> Pix</label>
+          <label><input type="radio" name="pagamento" value="dinheiro"> Dinheiro</label>
+          <label><input type="radio" name="pagamento" value="cartao"> Cartão (na entrega ou retirada)</label>
+        </fieldset>
+
+        <!-- Troco: só aparece para dinheiro -->
+        <p id="bloco-troco" hidden>
+          <label for="troco">Troco para quanto? (opcional, em R$)</label><br>
+          <input type="text" inputmode="decimal" id="troco" maxlength="10" placeholder="100,00">
+        </p>
+
         <ul id="erros" class="erros" aria-live="polite"></ul>
 
         <!-- LGPD (V4): transparência sobre o uso dos dados, antes do envio -->
