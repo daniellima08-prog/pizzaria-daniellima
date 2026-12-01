@@ -25,3 +25,4 @@
 | 021 | V8 | Refatorações SOLID (montarPedido, validarTexto, comTransacao) e documento com antes/depois (gerado pela IA a meu pedido) | Funcionou | (preencher) |
 | 022 | V8 | Evolução: forma de pagamento informativa (migration 003, validação de troco, tela e mensagem) | Funcionou | (preencher) |
 | 023 | V8 | Evolução: horário de funcionamento (migration 004, fuso de Fortaleza, 409 fora do horário, aviso no cardápio, ajuste no admin) | Funcionou | (preencher) |
+| 024 | V8 | Evolução: impressão da via da cozinha (função pura via.js testada no Node, botão no painel, CSS de impressão 80 mm, sem dados pessoais) | Funcionou | (preencher) |
