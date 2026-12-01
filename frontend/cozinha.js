@@ -1,0 +1,136 @@
+// Painel da cozinha (V5): lista os pedidos em aberto e avança o status.
+// Mostra só o necessário: número, hora, tipo e itens (sem telefone nem endereço).
+
+const INTERVALO_MS = 5000; // polling: busca a lista a cada 5 segundos
+
+const ROTULOS = {
+  novo: 'Novo',
+  em_preparo: 'Em preparo',
+  pronto: 'Pronto',
+  entregue: 'Entregue',
+  retirado: 'Retirado'
+};
+
+function formatarHora(dataIso) {
+  return new Date(dataIso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+}
+
+function mostrarMensagem(texto) {
+  document.getElementById('mensagem').textContent = texto;
+}
+
+// Cria o cartão de um pedido. Tudo com textContent: nada vira HTML.
+function criarCartao(pedido) {
+  const cartao = document.createElement('div');
+  cartao.className = 'cartao-pedido status-' + pedido.status;
+
+  const titulo = document.createElement('h2');
+  titulo.textContent = 'Pedido nº ' + pedido.id;
+  cartao.appendChild(titulo);
+
+  const detalhes = document.createElement('p');
+  detalhes.textContent =
+    formatarHora(pedido.criadoEm) + ' · ' +
+    (pedido.tipo === 'entrega' ? 'Entrega' : 'Retirada') + ' · ' +
+    ROTULOS[pedido.status];
+  cartao.appendChild(detalhes);
+
+  const lista = document.createElement('ul');
+  for (const item of pedido.itens) {
+    const linha = document.createElement('li');
+    linha.textContent = item.quantidade + 'x ' + item.nome + ' (' + item.tamanho + ')';
+    lista.appendChild(linha);
+  }
+  cartao.appendChild(lista);
+
+  // O próximo status vem do servidor (a regra não é repetida aqui)
+  if (pedido.proximoStatus) {
+    const botao = document.createElement('button');
+    botao.textContent = 'Avançar para: ' + ROTULOS[pedido.proximoStatus];
+    botao.addEventListener('click', function () {
+      avancarStatus(pedido.id, pedido.proximoStatus, botao);
+    });
+    cartao.appendChild(botao);
+  }
+
+  return cartao;
+}
+
+function mostrarPedidos(pedidos) {
+  const area = document.getElementById('pedidos');
+  area.innerHTML = '';
+  if (pedidos.length === 0) {
+    const vazio = document.createElement('p');
+    vazio.textContent = 'Nenhum pedido em aberto.';
+    area.appendChild(vazio);
+    return;
+  }
+  for (const pedido of pedidos) {
+    area.appendChild(criarCartao(pedido));
+  }
+}
+
+async function buscarPedidos() {
+  const resposta = await fetch('/api/pedidos?status=novo,em_preparo,pronto', {
+    headers: cabecalhosDeAcesso()
+  });
+  if (resposta.status === 401) {
+    pedirSenhaDeNovo();
+    throw new Error('Senha da cozinha incorreta.');
+  }
+  if (!resposta.ok) {
+    throw new Error('Resposta inesperada do servidor.');
+  }
+  return resposta.json();
+}
+
+async function avancarStatus(id, novoStatus, botao) {
+  botao.disabled = true;
+  try {
+    const resposta = await fetch('/api/pedidos/' + id + '/status', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', ...cabecalhosDeAcesso() },
+      body: JSON.stringify({ status: novoStatus })
+    });
+    if (!resposta.ok) {
+      const conteudo = await resposta.json();
+      mostrarMensagem(conteudo.erro || 'Não foi possível mudar o status.');
+    } else {
+      mostrarMensagem('');
+    }
+  } catch (erro) {
+    mostrarMensagem('Sem conexão com o servidor.');
+  }
+  await atualizar(); // redesenha com o estado verdadeiro do servidor
+}
+
+async function atualizar() {
+  try {
+    mostrarPedidos(await buscarPedidos());
+    document.getElementById('ultima-atualizacao').textContent =
+      'Última atualização: ' + new Date().toLocaleTimeString('pt-BR');
+  } catch (erro) {
+    mostrarMensagem(erro.message === 'Resposta inesperada do servidor.'
+      ? 'Não foi possível carregar os pedidos.'
+      : erro.message);
+  }
+}
+
+// ---- Acesso (V6): a senha da cozinha fica só na memória desta aba ----
+let senhaCozinha = '';
+
+function cabecalhosDeAcesso() {
+  return senhaCozinha ? { Authorization: 'Bearer ' + senhaCozinha } : {};
+}
+
+function pedirSenhaDeNovo() {
+  senhaCozinha = window.prompt('Senha da cozinha:') || '';
+}
+
+// Polling com setTimeout: a próxima busca só começa quando a anterior termina
+async function ciclo() {
+  await atualizar();
+  setTimeout(ciclo, INTERVALO_MS);
+}
+
+ciclo();
