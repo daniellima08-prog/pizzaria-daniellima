@@ -46,6 +46,15 @@ function criarCartao(pedido) {
   }
   cartao.appendChild(lista);
 
+  // V8: imprimir a via da cozinha (sem dados pessoais)
+  const botaoImprimir = document.createElement('button');
+  botaoImprimir.textContent = 'Imprimir via';
+  botaoImprimir.className = 'botao-secundario';
+  botaoImprimir.addEventListener('click', function () {
+    imprimirVia(pedido);
+  });
+  cartao.appendChild(botaoImprimir);
+
   // O próximo status vem do servidor (a regra não é repetida aqui)
   if (pedido.proximoStatus) {
     const botao = document.createElement('button');
@@ -58,6 +67,24 @@ function criarCartao(pedido) {
 
   return cartao;
 }
+
+// V8: preenche a área da via e abre a impressão do navegador
+function imprimirVia(pedido) {
+  const area = document.getElementById('via-impressao');
+  area.innerHTML = '';
+  for (const linha of montarLinhasDaVia(pedido)) { // via.js
+    const paragrafo = document.createElement('p');
+    paragrafo.textContent = linha;
+    area.appendChild(paragrafo);
+  }
+  document.body.classList.add('imprimindo');
+  window.print();
+}
+
+// Depois de imprimir (ou cancelar), a tela volta ao normal
+window.addEventListener('afterprint', function () {
+  document.body.classList.remove('imprimindo');
+});
 
 function mostrarPedidos(pedidos) {
   const area = document.getElementById('pedidos');

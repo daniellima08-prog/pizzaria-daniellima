@@ -54,3 +54,28 @@
   color: #2e7d32;
   font-weight: bold;
 }
+
+.botao-secundario {
+  margin-right: 6px;
+}
+
+/* ===== V8: via impressa da cozinha ===== */
+.via {
+  display: none; /* na tela, a via não aparece */
+}
+
+@media print {
+  /* Na impressão, só a via aparece (largura de impressora de cupom: 80 mm) */
+  body.imprimindo > * {
+    display: none;
+  }
+  body.imprimindo > .via {
+    display: block;
+    width: 80mm;
+    font-family: monospace;
+    font-size: 12pt;
+  }
+  body.imprimindo > .via p {
+    margin: 0 0 2mm;
+  }
+}
