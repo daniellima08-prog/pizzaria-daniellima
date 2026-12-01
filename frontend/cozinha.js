@@ -75,7 +75,7 @@ async function buscarPedidos() {
     headers: cabecalhosDeAcesso()
   });
   if (resposta.status === 401) {
-    pedirSenhaDeNovo();
+    sair();
     throw new Error('Senha da cozinha incorreta.');
   }
   if (!resposta.ok) {
@@ -118,19 +118,37 @@ async function atualizar() {
 
 // ---- Acesso (V6): a senha da cozinha fica só na memória desta aba ----
 let senhaCozinha = '';
+let ligado = false;
 
 function cabecalhosDeAcesso() {
   return senhaCozinha ? { Authorization: 'Bearer ' + senhaCozinha } : {};
 }
 
-function pedirSenhaDeNovo() {
-  senhaCozinha = window.prompt('Senha da cozinha:') || '';
+function sair() {
+  senhaCozinha = '';
+  ligado = false;
+  document.getElementById('form-login').hidden = false;
 }
 
 // Polling com setTimeout: a próxima busca só começa quando a anterior termina
 async function ciclo() {
+  if (!ligado) {
+    return;
+  }
   await atualizar();
-  setTimeout(ciclo, INTERVALO_MS);
+  if (ligado) {
+    setTimeout(ciclo, INTERVALO_MS);
+  }
 }
 
-ciclo();
+document.getElementById('form-login').addEventListener('submit', function (evento) {
+  evento.preventDefault();
+  senhaCozinha = document.getElementById('senha').value;
+  document.getElementById('senha').value = '';
+  document.getElementById('form-login').hidden = true;
+  mostrarMensagem('');
+  if (!ligado) {
+    ligado = true;
+    ciclo();
+  }
+});

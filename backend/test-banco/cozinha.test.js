@@ -6,14 +6,15 @@ const app = require('../src/app');
 const { obterPool, fecharPool } = require('../src/db');
 const { criarPedido } = require('../src/data/pedidosDados');
 
+// V6: senha de teste da cozinha (definida DEPOIS de carregar o app, que lê o .env)
+process.env.SENHA_COZINHA = 'senha-de-teste-cozinha-123';
+
 let servidor;
 let base;
 const idsCriados = [];
 
 function cabecalhos(extra = {}) {
-  // Na V6 a cozinha passa a exigir senha: o teste usa a do .env, se existir
-  const senha = process.env.SENHA_COZINHA;
-  return senha ? { Authorization: `Bearer ${senha}`, ...extra } : extra;
+  return { Authorization: `Bearer ${process.env.SENHA_COZINHA}`, ...extra };
 }
 
 before(async () => {
@@ -94,4 +95,18 @@ test('status inexistente devolve 400; pedido inexistente devolve 404', async () 
   assert.equal((await mudarStatus(999999, 'em_preparo')).status, 404);
   const resposta = await fetch(`${base}/api/pedidos?status=voando`, { headers: cabecalhos() });
   assert.equal(resposta.status, 400);
+});
+
+test('V6: sem senha ou com senha errada, a cozinha recebe 401', async () => {
+  const semSenha = await fetch(`${base}/api/pedidos`);
+  assert.equal(semSenha.status, 401);
+  const senhaErrada = await fetch(`${base}/api/pedidos`, { headers: { Authorization: 'Bearer errada' } });
+  assert.equal(senhaErrada.status, 401);
+  const id = await novoPedido();
+  const patch = await fetch(`${base}/api/pedidos/${id}/status`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ status: 'em_preparo' })
+  });
+  assert.equal(patch.status, 401);
 });
