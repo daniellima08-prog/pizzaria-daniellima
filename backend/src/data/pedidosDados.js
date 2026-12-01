@@ -67,4 +67,68 @@ async function anonimizarPorTelefone(telefoneNormalizado) {
   return resultado.affectedRows;
 }
 
-module.exports = { criarPedido, anonimizarAntigos, anonimizarPorTelefone };
+// V5 (cozinha): lista pedidos pelos status pedidos, SEM dados pessoais.
+// A cozinha não precisa de nome, telefone nem endereço (princípio da necessidade).
+async function listarPedidosPorStatus(listaStatus) {
+  // listaStatus já foi validada na rota (só valores de STATUS_VALIDOS).
+  // Mesmo assim, os valores vão como parâmetros "?": só a QUANTIDADE de "?" é montada.
+  const marcadoresStatus = listaStatus.map(() => '?').join(', ');
+  const [pedidos] = await obterPool().execute(
+    `SELECT id, tipo, status, criado_em
+       FROM pedidos
+      WHERE status IN (${marcadoresStatus})
+      ORDER BY criado_em, id
+      LIMIT 100`,
+    listaStatus
+  );
+  if (pedidos.length === 0) {
+    return [];
+  }
+
+  const ids = pedidos.map((pedido) => pedido.id);
+  const marcadoresIds = ids.map(() => '?').join(', ');
+  const [itens] = await obterPool().execute(
+    `SELECT pedido_id, nome_sabor, tamanho, quantidade
+       FROM itens_pedido
+      WHERE pedido_id IN (${marcadoresIds})
+      ORDER BY id`,
+    ids
+  );
+
+  return pedidos.map((pedido) => ({
+    id: pedido.id,
+    tipo: pedido.tipo,
+    status: pedido.status,
+    criadoEm: pedido.criado_em,
+    itens: itens
+      .filter((item) => item.pedido_id === pedido.id)
+      .map((item) => ({ nome: item.nome_sabor, tamanho: item.tamanho, quantidade: item.quantidade }))
+  }));
+}
+
+async function obterStatusDoPedido(id) {
+  const [linhas] = await obterPool().execute(
+    'SELECT id, tipo, status FROM pedidos WHERE id = ?',
+    [id]
+  );
+  return linhas[0] || null;
+}
+
+// Só atualiza se o status ainda for o que lemos antes ("AND status = ?").
+// Se duas pessoas clicarem ao mesmo tempo, só a primeira muda; a outra recebe 0.
+async function atualizarStatus(id, statusAtual, novoStatus) {
+  const [resultado] = await obterPool().execute(
+    'UPDATE pedidos SET status = ? WHERE id = ? AND status = ?',
+    [novoStatus, id, statusAtual]
+  );
+  return resultado.affectedRows;
+}
+
+module.exports = {
+  criarPedido,
+  anonimizarAntigos,
+  anonimizarPorTelefone,
+  listarPedidosPorStatus,
+  obterStatusDoPedido,
+  atualizarStatus
+};

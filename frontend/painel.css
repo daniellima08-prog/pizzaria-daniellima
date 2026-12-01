@@ -1,0 +1,56 @@
+/* ===== Painéis da cozinha (V5) e do admin (V6) ===== */
+.painel-info {
+  color: #555;
+  font-size: 0.9em;
+}
+
+.painel-pedidos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.cartao-pedido {
+  border: 2px solid #2e7d32;
+  border-radius: 8px;
+  padding: 10px 14px;
+  min-width: 220px;
+  background: #fff;
+}
+
+.cartao-pedido.status-novo { border-color: #c62828; }
+.cartao-pedido.status-em_preparo { border-color: #f9a825; }
+.cartao-pedido.status-pronto { border-color: #2e7d32; }
+
+.cartao-pedido h2 {
+  margin: 0 0 4px;
+  font-size: 1.2em;
+}
+
+.painel-admin section {
+  margin-bottom: 24px;
+}
+
+.painel-admin table {
+  border-collapse: collapse;
+}
+
+.painel-admin th,
+.painel-admin td {
+  border: 1px solid #ccc;
+  padding: 4px 8px;
+  text-align: left;
+}
+
+.painel-admin input[type="number"] {
+  width: 90px;
+}
+
+.sabor-inativo {
+  color: #999;
+}
+
+.sucesso {
+  color: #2e7d32;
+  font-weight: bold;
+}
