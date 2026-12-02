@@ -2,7 +2,7 @@
 
 Sistema de pedidos para uma pizzaria: o cliente monta o pedido no cardápio online (retirada ou entrega), o servidor recalcula o total e grava no banco, a cozinha acompanha os pedidos num painel e o Seu João administra sabores, preços e taxa. Projeto da disciplina Arquitetura de Sistemas (IFCE, ADS, 2026.2), feito em versões (V0 a V8) com uma IA como tutora.
 
-**Link publicado:** _(preencher depois da publicação)_
+**Link publicado:** https://pizzaria-seu-joao.onrender.com
 
 ## Telas
 | Endereço | Para quem |
