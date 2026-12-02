@@ -32,7 +32,7 @@ O plano gratuito de MySQL da Aiven, a opção mais citada, deixou de aceitar nov
 ## Passo 2. Serviço no Render
 1. Crie uma conta em https://render.com e conecte o GitHub (autorize o acesso ao repositório **privado** `pizzaria-...`).
 2. **New → Blueprint**, escolha o repositório. O Render lê o `render.yaml`.
-   - **Branch:** escolha a branch da versão mais nova (ex.: `feature/publicacao-v7` ou a da V8). O `main` só recebe as versões depois dos Pull Requests.
+   - **Branch:** escolha `main` (ela recebe cada versão quando o branch da versão é juntado). Correção: a versão anterior deste guia indicava o branch da versão, o que estava errado.
 3. O Render pede os valores marcados com `sync: false`. Preencha:
    | Variável | Valor |
    | --- | --- |
@@ -51,6 +51,8 @@ O plano gratuito de MySQL da Aiven, a opção mais citada, deixou de aceitar nov
    ✔ seed.sql executado
    Servidor rodando na porta ...
    Banco de dados: conectado
+   ✔ migration aplicada: 003_forma_pagamento.sql
+   ✔ migration aplicada: 004_horario_funcionamento.sql
    ```
    Se der erro, copie o erro completo do log e peça a causa antes da correção.
 5. Copie o endereço `https://...onrender.com` e coloque no README (campo "Link publicado").
