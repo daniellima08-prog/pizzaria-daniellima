@@ -1,87 +1,594 @@
+/* =========================================================
+   Pizzaria do Seu João — Tema escuro italiano (100% CSS)
+   Paleta inspirada na Itália: verde-azeitona/manjericão,
+   branco-creme (fior di latte), terracota/tomate e grafite.
+   Mantém 100% sem fontes/imagens/libs externas (compatível CSP).
+   ========================================================= */
+
+:root {
+  color-scheme: dark;
+
+  /* Superfícies quentes (carvão, ferro fundido e madeira escura) */
+  --fundo: #0d0c0b;
+  --cartao: #181513;
+  --cartao-elevado: #221e1b;
+  --campo-fundo: #12100e;
+  --borda: #2e2924;
+  --borda-destaque: #463e36;
+
+  /* Tipografia (creme quente e cinza-pedra) */
+  --texto: #f6f1e7;
+  --texto-suave: #b8afa3;
+  --texto-mutado: #7e756a;
+
+  /* Acentos italianos (manjericão, tomate san marzano, dourado) */
+  --verde: #2eb863;
+  --verde-vivo: #38d374;
+  --verde-escuro: #1c8c47;
+  --verde-botao: #1e8e49;
+  --verde-botao-hover: #177239;
+
+  --vermelho: #e05246;
+  --vermelho-suave: #ff8a80;
+  --ouro: #d4a359;
+
+  /* Geometria e profundidade */
+  --raio-lg: 18px;
+  --raio-md: 12px;
+  --raio-sm: 8px;
+  --sombra-cartao: 0 14px 34px rgba(0, 0, 0, 0.45);
+  --sombra-flutuante: 0 8px 22px rgba(0, 0, 0, 0.35);
+
+  /* Pilhas tipográficas nativas (clássica + limpa) */
+  --fonte-titulo: Georgia, "Palatino Linotype", "Book Antiqua", "Times New Roman", serif;
+  --fonte-texto: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, Cantarell, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* ---------- Fundo com atmosfera de trattoria ---------- */
+html {
+  background-color: var(--fundo);
+  background-image:
+    radial-gradient(circle at 50% 0%, rgba(46, 184, 99, 0.11), transparent 48%),
+    radial-gradient(circle at 85% 18%, rgba(224, 82, 70, 0.07), transparent 40%),
+    radial-gradient(circle at 15% 22%, rgba(212, 163, 89, 0.07), transparent 42%);
+  background-repeat: no-repeat;
+  min-height: 100%;
+  scroll-behavior: smooth;
+}
+
 body {
-  font-family: Arial, sans-serif;
-  max-width: 600px;
+  font-family: var(--fonte-texto);
+  font-size: clamp(15px, 0.95rem + 0.12vw, 16.5px);
+  width: 100%;
+  max-width: 1220px;
   margin: 0 auto;
-  padding: 16px;
-  background: #ffffff;
-  color: #2b2b2b;
+  padding: 0 clamp(14px, 3vw, 32px) 64px;
+  color: var(--texto);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
 }
 
+/* ---------- Cabeçalho principal estilo menu italiano ---------- */
 h1 {
-  color: #008c45;
-  border-bottom: 4px solid #cd212a;
-  padding-bottom: 8px;
+  position: relative;
+  margin: 0 0 32px;
+  padding: clamp(40px, 7vw, 72px) 16px clamp(26px, 4vw, 38px);
+  font-family: var(--fonte-titulo);
+  font-size: clamp(2.25rem, 1.5rem + 3.8vw, 4.1rem);
+  font-weight: 700;
+  font-style: italic;
+  letter-spacing: -0.01em;
+  line-height: 1.06;
+  text-align: center;
+  color: var(--texto);
+  border-bottom: 1px solid var(--borda);
 }
 
+h1::before {
+  content: "— Pizzaria · Entrega e retirada —";
+  display: block;
+  margin-bottom: 14px;
+  font-family: var(--fonte-texto);
+  font-size: 0.72rem;
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--ouro);
+}
+
+/* Detalhe sutil da bandeira italiana (verde · creme · vermelho) na base do título */
+h1::after {
+  content: "";
+  display: block;
+  width: 114px;
+  height: 3px;
+  margin: 22px auto 0;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    var(--verde) 0% 33.33%,
+    var(--texto) 33.33% 66.66%,
+    var(--vermelho) 66.66% 100%
+  );
+  opacity: 0.85;
+}
+
+/* ---------- Títulos de seção ---------- */
 h2 {
-  color: #008c45;
+  margin: 0 0 20px;
+  font-family: var(--fonte-titulo);
+  font-size: clamp(1.45rem, 1.15rem + 1vw, 1.95rem);
+  font-weight: 700;
+  line-height: 1.18;
+  color: var(--texto);
+}
+
+h2::before {
+  display: block;
+  margin-bottom: 6px;
+  font-family: var(--fonte-texto);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--verde);
+}
+
+section:nth-of-type(1) h2::before { content: "· Il Menu ·"; }
+section:nth-of-type(2) h2::before { content: "· La Tua Comanda ·"; }
+section:nth-of-type(3) h2::before { content: "· Consegna o Ritiro ·"; }
+#confirmacao h2::before { content: "· Perfetto ·"; color: var(--ouro); }
+
+h3 {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: 1.18rem;
+  font-weight: 700;
+  color: var(--texto);
+  letter-spacing: 0.01em;
+}
+
+/* ---------- Cartões das seções ---------- */
+section {
+  position: relative;
+  background: linear-gradient(180deg, var(--cartao-elevado) 0%, var(--cartao) 100%);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-lg);
+  box-shadow: var(--sombra-cartao);
+  padding: clamp(18px, 2.6vw, 28px);
+  margin-bottom: 24px;
+  min-width: 0;
+}
+
+p {
+  color: var(--texto-suave);
+}
+
+strong {
+  color: var(--texto);
+  font-weight: 600;
+}
+
+/* ---------- Cardápio ---------- */
+#cardapio {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
 }
 
 .sabor {
-  border: 1px solid #008c45;
-  border-left: 6px solid #008c45;
-  border-radius: 8px;
-  padding: 8px 12px;
-  margin-bottom: 8px;
-  background: #ffffff;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 18px;
+  background: var(--campo-fundo);
+  border: 1px solid var(--borda);
+  border-left: 3px solid rgba(46, 184, 99, 0.45);
+  border-radius: var(--raio-md);
+  transition: border-color 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
 }
 
+.sabor:hover {
+  background: #171412;
+  border-color: var(--borda-destaque);
+  border-left-color: var(--verde-vivo);
+  transform: translateY(-2px);
+}
+
+.sabor h3 {
+  flex: 1 1 100%;
+  margin-bottom: 2px;
+}
+
+/* Preço / descrição em destaque elegante */
+.sabor p {
+  flex: 1 1 100%;
+  margin: 0 0 6px;
+  color: var(--ouro);
+  font-weight: 600;
+  font-size: 0.88rem;
+  letter-spacing: 0.02em;
+}
+
+/* Controles alinhados na base do cartão */
+.sabor select {
+  flex: 1 1 115px;
+  min-width: 0;
+}
+
+.sabor input[type="number"] {
+  flex: 0 0 74px;
+  text-align: center;
+}
+
+.sabor button {
+  flex: 1 1 100%;
+  margin-top: 4px;
+}
+
+/* Item esgotado */
 .esgotado {
-  opacity: 0.5;
-  border-color: #999999;
+  border-left-color: rgba(224, 82, 70, 0.55);
+  background: #141210;
 }
 
-select, input {
-  margin-right: 8px;
-  padding: 4px;
+.esgotado h3,
+.esgotado p:not(:last-child) {
+  opacity: 0.45;
+}
+
+.esgotado:hover {
+  border-color: var(--borda);
+  border-left-color: rgba(224, 82, 70, 0.55);
+  background: #141210;
+  transform: none;
+}
+
+.esgotado p:last-child {
+  flex: 0 0 auto;
+  margin: 6px 0 0;
+  padding: 4px 12px;
+  border: 1px solid rgba(224, 82, 70, 0.7);
+  background: rgba(224, 82, 70, 0.12);
+  border-radius: 999px;
+  color: var(--vermelho-suave);
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+}
+
+/* ---------- Campos de formulário ---------- */
+select,
+input {
+  font: inherit;
+  padding: 10px 13px;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-sm);
+  background-color: var(--campo-fundo);
+  color: var(--texto);
+  max-width: 100%;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+select:hover,
+input:hover {
+  border-color: var(--borda-destaque);
+}
+
+input::placeholder {
+  color: var(--texto-mutado);
 }
 
 input[type="number"] {
-  width: 60px;
+  width: 74px;
 }
 
+select:focus-visible,
+input:focus-visible,
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--verde-vivo);
+  outline-offset: 2px;
+  border-color: var(--verde-vivo);
+}
+
+/* ---------- Botões em pílula ---------- */
 button {
-  background: #cd212a;
+  font: inherit;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  background: var(--verde-botao);   /* cor sólida: o texto branco fica legível */
   color: #ffffff;
-  border: none;
-  border-radius: 4px;
-  padding: 6px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 999px;
+  padding: 10px 20px;
   cursor: pointer;
+  box-shadow: 0 6px 18px rgba(30, 142, 73, 0.28);
+  transition: filter 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
 }
 
 button:hover {
-  background: #a31a21;
+  background: var(--verde-botao-hover);
+  box-shadow: 0 8px 22px rgba(46, 184, 99, 0.30);
 }
 
+button:active {
+  transform: translateY(1px);
+}
+
+button:disabled {
+  background: #282420;
+  border-color: var(--borda);
+  color: var(--texto-mutado);
+  box-shadow: none;
+  cursor: not-allowed;
+  filter: none;
+}
+
+/* ---------- Carrinho / Comanda ---------- */
 #carrinho {
-  padding-left: 20px;
+  list-style: none;
+  padding: 4px 16px;
+  margin: 0 0 16px;
+  background: var(--campo-fundo);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-md);
+  color: var(--texto);
 }
 
 #carrinho li {
-  margin-bottom: 6px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px dashed var(--borda);
 }
-/* ===== V2: formulário de finalização ===== */
+
+#carrinho li:last-child {
+  border-bottom: none;
+}
+
+#carrinho li button {
+  flex-shrink: 0;
+  background: transparent;
+  color: var(--texto-suave);
+  border: 1px solid var(--borda-destaque);
+  box-shadow: none;
+  padding: 6px 14px;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+#carrinho li button:hover {
+  filter: none;
+  box-shadow: none;
+  background: rgba(224, 82, 70, 0.12);
+  border-color: var(--vermelho);
+  color: var(--vermelho-suave);
+}
+
+#total {
+  color: var(--verde-vivo);
+  font-family: var(--fonte-titulo);
+  font-size: 1.65rem;
+  font-weight: 700;
+}
+
+.aviso {
+  font-size: 0.85rem;
+  font-style: italic;
+  color: var(--texto-mutado);
+}
+
+/* ---------- Formulário do pedido ---------- */
+#form-pedido {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+#form-pedido label {
+  font-weight: 600;
+  font-size: 0.92rem;
+  color: var(--texto);
+}
+
 #form-pedido input[type="text"],
 #form-pedido input[type="tel"] {
   width: 100%;
-  max-width: 400px;
-  padding: 6px;
+  margin-bottom: 6px;
 }
 
 #form-pedido fieldset {
-  border: 1px solid #2e7d32;
-  margin: 12px 0;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-md);
+  margin: 10px 0 14px;
+  padding: 10px 14px 12px;
+  background: var(--campo-fundo);
+  min-width: 0;
 }
 
-.erros {
-  color: #c62828;
-  font-weight: bold;
+#form-pedido legend {
+  padding: 0 8px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ouro);
+}
+
+#form-pedido fieldset label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 400;
+  padding: 8px 10px;
+  margin: 3px 0;
+  border-radius: var(--raio-sm);
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+#form-pedido fieldset label:hover {
+  background: var(--cartao-elevado);
+}
+
+#form-pedido input[type="radio"] {
+  accent-color: var(--verde);
+  margin: 0;
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+}
+
+.aviso-privacidade {
+  background: rgba(46, 184, 99, 0.08);
+  border: 1px solid rgba(46, 184, 99, 0.25);
+  border-radius: var(--raio-md);
+  padding: 11px 14px;
+  margin: 4px 0 8px;
+  font-size: 0.84rem;
+  color: var(--texto-suave);
+}
+
+.aviso-privacidade::before {
+  content: "🔒 ";
 }
 
 #form-pedido button[type="submit"] {
-  background: #2e7d32;
-  color: #fff;
-  border: none;
-  padding: 10px 16px;
-  cursor: pointer;
+  width: 100%;
+  padding: 15px 18px;
+  font-size: 1.05rem;
+  margin-top: 4px;
+}
+
+/* ---------- Mensagens e avisos ---------- */
+.erros {
+  color: var(--vermelho-suave);
+  font-weight: 600;
+}
+
+ul.erros {
+  padding-left: 20px;
+  margin: 8px 0;
+}
+
+#aviso-loja {
+  margin: 0 0 24px;
+  padding: 14px 18px;
+  background: rgba(224, 82, 70, 0.12);
+  border: 1px solid rgba(224, 82, 70, 0.55);
+  border-radius: var(--raio-md);
+  color: var(--texto);
+  text-align: center;
+  font-weight: 500;
+}
+
+#aviso-loja::before {
+  content: "🕒 ";
+}
+
+/* ---------- Confirmação e WhatsApp ---------- */
+#confirmacao {
+  border-color: rgba(212, 163, 89, 0.55);
+  text-align: center;
+}
+
+#link-whatsapp {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 13px 28px;
+  background: #25d366;
+  color: #0b140e;
+  font-weight: 700;
+  text-decoration: none;
+  border-radius: 999px;
+  box-shadow: 0 8px 22px rgba(37, 211, 102, 0.28);
+  transition: background-color 0.15s ease, transform 0.12s ease;
+}
+
+#link-whatsapp:hover {
+  background: #33df74;
+  transform: translateY(-1px);
+}
+
+/* =========================================================
+   RESPONSIVO
+   ========================================================= */
+
+@media (max-width: 400px) {
+  #carrinho li {
+    flex-wrap: wrap;
+  }
+
+  /* celular estreito: menos espaço interno para os preços caberem numa linha */
+  section {
+    padding: 16px 14px;
+  }
+
+  .sabor {
+    padding: 14px 12px;
+  }
+
+  .sabor p {
+    font-size: 0.82rem;
+  }
+}
+
+@media (min-width: 640px) {
+  #cardapio {
+    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  }
+
+  .sabor button {
+    flex: 1 1 110px;
+    margin-top: 0;
+  }
+}
+
+@media (min-width: 980px) {
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1.75fr) minmax(340px, 1fr);
+    column-gap: 28px;
+    align-items: start;
+  }
+
+  h1,
+  #aviso-loja {
+    grid-column: 1 / -1;
+  }
+
+  section:nth-of-type(1) {
+    grid-column: 1;
+    grid-row: span 3;
+  }
+
+  section:nth-of-type(2),
+  section:nth-of-type(3),
+  #confirmacao {
+    grid-column: 2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
 }
