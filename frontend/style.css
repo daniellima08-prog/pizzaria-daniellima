@@ -141,9 +141,10 @@ h2::before {
   color: var(--verde);
 }
 
-section:nth-of-type(1) h2::before { content: "· Il Menu ·"; }
-section:nth-of-type(2) h2::before { content: "· La Tua Comanda ·"; }
-section:nth-of-type(3) h2::before { content: "· Consegna o Ritiro ·"; }
+/* rótulos só na página do cardápio (a que tem #cardapio); admin e cozinha ficam sem */
+body:has(#cardapio) section:nth-of-type(1) h2::before { content: "· Il Menu ·"; }
+body:has(#cardapio) section:nth-of-type(2) h2::before { content: "· La Tua Comanda ·"; }
+body:has(#cardapio) section:nth-of-type(3) h2::before { content: "· Consegna o Ritiro ·"; }
 #confirmacao h2::before { content: "· Perfetto ·"; color: var(--ouro); }
 
 h3 {
@@ -556,26 +557,27 @@ ul.erros {
   }
 }
 
+/* 2 colunas só na página do cardápio; admin e cozinha continuam em 1 coluna */
 @media (min-width: 980px) {
-  body {
+  body:has(#cardapio) {
     display: grid;
     grid-template-columns: minmax(0, 1.75fr) minmax(340px, 1fr);
     column-gap: 28px;
     align-items: start;
   }
 
-  h1,
+  body:has(#cardapio) h1,
   #aviso-loja {
     grid-column: 1 / -1;
   }
 
-  section:nth-of-type(1) {
+  body:has(#cardapio) section:nth-of-type(1) {
     grid-column: 1;
     grid-row: span 3;
   }
 
-  section:nth-of-type(2),
-  section:nth-of-type(3),
+  body:has(#cardapio) section:nth-of-type(2),
+  body:has(#cardapio) section:nth-of-type(3),
   #confirmacao {
     grid-column: 2;
   }
