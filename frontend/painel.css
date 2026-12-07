@@ -1,57 +1,117 @@
-/* ===== Painéis da cozinha (V5) e do admin (V6) ===== */
+/* ===== Painéis da cozinha (V5) e do admin (V6) - tema escuro =====
+   Usa as cores definidas no :root do style.css (carregado antes deste). */
+
 .painel-info {
-  color: #555;
+  color: var(--texto-suave);
   font-size: 0.9em;
 }
 
+/* ---------- Cozinha: cartões de pedido ---------- */
 .painel-pedidos {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 14px;
 }
 
 .cartao-pedido {
-  border: 2px solid #2e7d32;
-  border-radius: 8px;
-  padding: 10px 14px;
-  min-width: 220px;
-  background: #fff;
+  flex: 1 1 240px;
+  max-width: 100%;
+  background: var(--cartao);
+  color: var(--texto);
+  border: 1px solid var(--borda);
+  border-left: 5px solid var(--verde);
+  border-radius: var(--raio-md);
+  box-shadow: var(--sombra-cartao);
+  padding: 14px 16px;
 }
 
-.cartao-pedido.status-novo { border-color: #c62828; }
-.cartao-pedido.status-em_preparo { border-color: #f9a825; }
-.cartao-pedido.status-pronto { border-color: #2e7d32; }
+/* a cor da borda mostra a etapa do pedido */
+.cartao-pedido.status-novo { border-left-color: var(--vermelho); }
+.cartao-pedido.status-em_preparo { border-left-color: var(--ouro); }
+.cartao-pedido.status-pronto { border-left-color: var(--verde-vivo); }
 
 .cartao-pedido h2 {
-  margin: 0 0 4px;
+  margin: 0 0 6px;
   font-size: 1.2em;
 }
 
+.cartao-pedido ul {
+  padding-left: 18px;
+  margin: 8px 0 12px;
+}
+
+.cartao-pedido button {
+  margin: 4px 6px 0 0;
+}
+
+/* ---------- Admin ---------- */
 .painel-admin section {
   margin-bottom: 24px;
+  overflow-x: auto; /* tabela larga rola dentro do cartão, sem quebrar a página */
 }
 
 .painel-admin table {
+  width: 100%;
   border-collapse: collapse;
 }
 
 .painel-admin th,
 .painel-admin td {
-  border: 1px solid #ccc;
-  padding: 4px 8px;
+  border-bottom: 1px solid var(--borda);
+  padding: 10px 8px;
   text-align: left;
+  vertical-align: middle;
+}
+
+.painel-admin th {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ouro);
+  white-space: nowrap;
+}
+
+.painel-admin tbody tr:hover {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+/* campo do nome ocupa a célula; preços com largura fixa */
+.painel-admin td:first-child input {
+  width: 100%;
+  min-width: 140px;
 }
 
 .painel-admin input[inputmode="decimal"] {
   width: 90px;
 }
 
+/* botões da tabela menores, lado a lado */
+.painel-admin td button {
+  padding: 6px 12px;
+  font-size: 0.82rem;
+  margin: 2px 4px 2px 0;
+  box-shadow: none;
+}
+
+/* formulários do admin (novo sabor, taxa, horário, LGPD) em linha, quebrando no celular */
+.painel-admin section form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+}
+
 .sabor-inativo {
-  color: #999;
+  color: var(--texto-mutado);
+}
+
+.sabor-inativo input {
+  opacity: 0.6;
 }
 
 .sucesso {
-  color: #2e7d32;
+  color: var(--verde-vivo);
   font-weight: bold;
 }
 
@@ -65,6 +125,13 @@
 }
 
 @media print {
+  /* Papel é branco: tira o tema escuro na hora de imprimir */
+  html,
+  body.imprimindo {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
   /* Na impressão, só a via aparece (largura de impressora de cupom: 80 mm) */
   body.imprimindo > * {
     display: none;
@@ -74,8 +141,10 @@
     width: 80mm;
     font-family: monospace;
     font-size: 12pt;
+    color: #000000;
   }
   body.imprimindo > .via p {
     margin: 0 0 2mm;
+    color: #000000;
   }
 }
